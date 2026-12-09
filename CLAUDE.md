@@ -29,8 +29,15 @@ Cards are generated in code; there are no Figma-designed tile images anymore.
    - `theme.bg` — any CSS background (solid color or gradient) for the tile
    - `theme.ink` — `"light"` or `"dark"` text on that background
 3. Optional flags: `confidential: true` (veils the tile), `hidden: true` (keeps the entry without rendering it)
+4. `featured: true` puts the entry in the big card grid at the top of Experience (keep it to six); everything else is a row in the "Earlier" list. `stat: { value, label }` is the headline number on the card or row (e.g. `"$52.5M"`, `"saved with ML forecasting at AWS"`). A featured card with no stat shows a small constellation instead.
 
-**Projects and interests** are image cards in the same file — add an object with `image`, and optionally `title`, `subtitle`, `href`. Use `alt` instead of `title` for a linked card that shouldn't show a visible caption (e.g. when the artwork already contains the title). An `href` starting with `http` opens in a new tab; a relative `href` (like `projects/forage/`) opens in place.
+**Links** (`links` in `data.js`) render as short text lists in the sidebar and footer; `footerOnly: true` keeps one out of the sidebar.
+
+**Now** (`now` in `data.js`) is the "what I'm up to this month" list. Update `updated` whenever you change it. Items may contain trusted HTML links.
+
+**Projects** have a `kind`: `"build"` shows as a card in the 2-column grid with a one-line `blurb` and a looping clip (`video` = muted MP4 ~960×600 under 1 MB, `poster` = its first frame as WebP, both in `images/projects/<slug>/`); `"guide"` shows as a row under Publications. Clips play only while on screen and stay on the poster for reduced-motion visitors.
+
+**Interests** are image cards in the same file — add an object with `image`, and optionally `title`, `subtitle`, `href`. Use `alt` instead of `title` for a linked card that shouldn't show a visible caption (e.g. when the artwork already contains the title). An `href` starting with `http` opens in a new tab; a relative `href` (like `projects/forage/`) opens in place.
 
 Modal descriptions may contain trusted HTML (links). Card names/roles are rendered as plain text.
 

@@ -17,6 +17,8 @@ window.SITE_DATA = {
   experience: [
     {
       company: "Tribe AI",
+      featured: true,
+      stat: { value: "30+", label: "people across four product pods" },
       role: "Head of Product",
       title: "Head of Product @ Tribe AI",
       logo: "images/logos/tribe.svg",
@@ -26,6 +28,8 @@ window.SITE_DATA = {
     },
     {
       company: "Anthropic",
+      featured: true,
+      stat: { value: "MCP", label: "infrastructure and a security guide" },
       role: "MCP Consultant",
       title: "MCP Consultant @ Anthropic",
       logo: "images/logos/anthropic.png",
@@ -35,6 +39,8 @@ window.SITE_DATA = {
     },
     {
       company: "Meta",
+      featured: true,
+      stat: { value: "Millions", label: "of developers on the Llama API" },
       role: "Llama API Consultant",
       title: "Llama API Consultant @ Meta",
       logo: "images/logos/meta.png",
@@ -44,6 +50,8 @@ window.SITE_DATA = {
     },
     {
       company: "A.Team",
+      featured: true,
+      stat: { value: "$7M+", label: "a year from AI features at Grindr" },
       role: "Product Lead",
       title: "Product Lead @ A.Team",
       logo: "images/logos/ateam.png",
@@ -53,6 +61,7 @@ window.SITE_DATA = {
     },
     {
       company: "Woebot",
+      stat: { value: "$5M+", label: "revenue" },
       role: "Senior Product Manager",
       title: "Senior Product Manager, Enterprise Lead @ Woebot Health",
       logo: "images/logos/woebot.png",
@@ -62,6 +71,8 @@ window.SITE_DATA = {
     },
     {
       company: "Amazon",
+      featured: true,
+      stat: { value: "$52.5M", label: "saved with ML forecasting at AWS" },
       role: "Technical Product Manager",
       title: "Technical Product Manager, AWS Infrastructure @ Amazon",
       logo: "images/logos/amazon.png",
@@ -71,6 +82,7 @@ window.SITE_DATA = {
     },
     {
       company: "Nirvana",
+      stat: { value: "$4M", label: "ARR" },
       role: "First Product Manager",
       title: "First Product Manager @ Nirvana",
       logo: "images/logos/nirvana.png",
@@ -80,6 +92,7 @@ window.SITE_DATA = {
     },
     {
       company: "Activant",
+      stat: { value: "300+", label: "targets sourced" },
       role: "Investor",
       title: "Investor @ Activant",
       logo: "images/logos/activant.png",
@@ -89,6 +102,7 @@ window.SITE_DATA = {
     },
     {
       company: "Monster Roster",
+      stat: { value: "55%", label: "win rate" },
       role: "Head of Data Science",
       title: "Head of Data Science @ Monster Roster",
       logo: "images/logos/mr.png",
@@ -98,6 +112,7 @@ window.SITE_DATA = {
     },
     {
       company: "Harvard",
+      featured: true,
       role: "Statistics & Astrophysics",
       title: "Statistics & Astrophysics @ Harvard",
       logo: "images/logos/harvard.png",
@@ -127,51 +142,82 @@ window.SITE_DATA = {
   ],
 
   // Each project opens its own page in projects/<slug>/index.html.
-  // Builds get a one-pager; co-authored guides get a reader view that links
-  // to the original. Links to other sites (https://...) open in a new tab.
+  // Builds show as cards with a short looping clip (muted MP4 + poster,
+  // ~960x600, under 1 MB). Co-authored guides show as a plain list below.
   projects: [
     {
+      kind: "build",
       title: "Forage",
       subtitle: "Personal media library",
+      blurb: "Tracks what I'm reading, watching and listening to, and every morning brings back what's worth my time next.",
       href: "projects/forage/",
       image: "images/projects/forage/card.webp",
+      video: "images/projects/forage/loop.mp4",
+      poster: "images/projects/forage/loop-poster.webp",
     },
     {
+      kind: "build",
       title: "Form",
       subtitle: "CrossFit training journal",
+      blurb: "Every class and habit adds a token to the day. The tokens stack, and the stacks are my form.",
       href: "projects/form/",
       image: "images/projects/form/card.webp",
+      video: "images/projects/form/loop.mp4",
+      poster: "images/projects/form/loop-poster.webp",
     },
     {
+      kind: "build",
+      title: "SitterBot",
+      subtitle: "AI babysitting assistant",
+      blurb: "Parents tell it about their kids once, and sitters can ask it anything, any time.",
+      href: "projects/sitterbot/",
+      image: "images/projects/sitterbot.png",
+      video: "images/projects/sitterbot/loop.mp4",
+      poster: "images/projects/sitterbot/loop-poster.webp",
+    },
+    {
+      kind: "build",
+      title: "E Source Resume Screener",
+      subtitle: "AI recruitment tool",
+      blurb: "Reads every resume against the job, scores it with the evidence attached, and sorts the pile.",
+      href: "projects/esource-screener/",
+      image: "images/projects/esource.png",
+      video: "images/projects/esource/loop.mp4",
+      poster: "images/projects/esource/loop-poster.webp",
+    },
+    {
+      kind: "guide",
       title: "OpenAI Model Selection Guide",
-      subtitle: "Co-author",
+      subtitle: "Co-author · OpenAI Cookbook",
       href: "projects/openai-model-selection-guide/",
       image: "images/projects/openai_author.png",
     },
     {
+      kind: "guide",
       title: "Securing MCPs for the Autonomous Age",
-      subtitle: "Co-author",
+      subtitle: "Co-author · Tribe AI",
       href: "projects/securing-mcps/",
       image: "images/projects/anthropic_guide.png",
     },
-    {
-      title: "E Source Resume Screener",
-      subtitle: "AI recruitment tool",
-      href: "projects/esource-screener/",
-      image: "images/projects/esource.png",
-    },
-    {
-      title: "SitterBot",
-      subtitle: "AI babysitting assistant",
-      href: "projects/sitterbot/",
-      image: "images/projects/sitterbot.png",
-    },
   ],
 
+  // "Now": what I'm up to this month. Update `updated` when you edit it.
+  now: {
+    updated: "December 2026",
+    items: [
+      { label: "Building", text: "Forage, my media library. Every morning it brings back what's worth my time next." },
+      { label: "Leading", text: "Product for one of Tribe AI's largest enterprise AI programs, across four pods." },
+      { label: "Training", text: "Chasing the 1,000 lb club, logged in Form." },
+      { label: "Hiring", text: "Tribe AI is hiring. <a href='https://www.cal.com/tnoon' target='_blank' rel='noopener'>Grab time with me</a> if you want to talk." },
+    ],
+  },
+
+  // Links show as a short list in the sidebar and footer.
   links: [
     {
-      name: "Calendar",
+      name: "Book a meeting",
       tagline: "Meet with me!",
+      footerOnly: true, // the hero already has a Book a meeting button
       href: "https://www.cal.com/tnoon",
       logo: "images/logos/calendar.png",
       theme: { bg: "#FFFFFF", ink: "dark" },

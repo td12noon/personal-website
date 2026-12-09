@@ -15,59 +15,104 @@
     return node;
   }
 
-  function tileInner(item) {
-    const frag = document.createDocumentFragment();
-    if (item.confidential) {
-      // confidential tiles show only the brand color and a label
-      const veil = el("span", "tile-veil");
-      const label = el("span", "tile-veil-label");
-      label.textContent = "Confidential";
-      veil.append(label);
-      frag.append(veil);
-      return frag;
-    }
-    const logo = el("img", "tile-logo", {
-      src: item.logo,
-      alt: "",
-      loading: "lazy",
-      decoding: "async",
-    });
-    const text = el("span", "tile-text");
-    const name = el("span", "tile-name");
-    name.textContent = item.company || item.name;
-    const role = el("span", "tile-role");
-    role.textContent = item.role || item.tagline || "";
-    text.append(name, role);
-    frag.append(logo, text);
-    return frag;
-  }
-
   function applyTheme(node, theme) {
     node.style.setProperty("--tile-bg", theme.bg);
     node.classList.add(theme.ink === "light" ? "tile-ink-light" : "tile-ink-dark");
   }
 
-  /* ---------- experience tiles ---------- */
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- experience: featured cards + an "Earlier" list ---------- */
 
   const dialog = document.getElementById("experience-dialog");
   const dialogTitle = document.getElementById("dialog-title");
   const dialogBody = document.getElementById("dialog-body");
 
-  const expGrid = document.getElementById("experience-grid");
-  if (expGrid) {
-    data.experience.filter((item) => !item.hidden).forEach((item) => {
-      const tile = el("button", "tile", { type: "button" });
-      applyTheme(tile, item.theme);
-      tile.setAttribute("aria-haspopup", "dialog");
-      tile.setAttribute("aria-label", item.title);
-      tile.append(tileInner(item));
-      tile.addEventListener("click", () => {
-        dialogTitle.textContent = item.title;
-        // descriptions are trusted site content from data.js and may contain links
-        dialogBody.innerHTML = item.description;
-        dialog.showModal();
-      });
-      expGrid.append(tile);
+  function openDialog(item) {
+    dialogTitle.textContent = item.title;
+    // descriptions are trusted site content from data.js and may contain links
+    dialogBody.innerHTML = item.description;
+    dialog.showModal();
+  }
+
+  const shown = data.experience.filter((item) => !item.hidden);
+
+  const featured = document.getElementById("experience-featured");
+  if (featured) {
+    shown.filter((item) => item.featured).forEach((item) => {
+      const card = el("button", "tile feature-card", { type: "button" });
+      applyTheme(card, item.theme);
+      card.setAttribute("aria-haspopup", "dialog");
+      card.setAttribute("aria-label", item.title);
+      if (item.confidential) {
+        // confidential cards show only the brand color and a label
+        const veil = el("span", "tile-veil");
+        const label = el("span", "tile-veil-label");
+        label.textContent = "Confidential";
+        veil.append(label);
+        card.append(veil);
+        card.addEventListener("click", () => openDialog(item));
+        featured.append(card);
+        return;
+      }
+      card.append(el("img", "tile-logo", { src: item.logo, alt: "", loading: "lazy", decoding: "async" }));
+      if (item.stat) {
+        const stat = el("span", "feature-stat");
+        const v = el("span", "feature-stat-value");
+        v.textContent = item.stat.value;
+        const l = el("span", "feature-stat-label");
+        l.textContent = item.stat.label;
+        stat.append(v, l);
+        card.append(stat);
+      }
+      else {
+        // no headline number (Harvard): a small constellation fills the space
+        const sky = el("span", "feature-constellation", { "aria-hidden": "true" });
+        sky.innerHTML =
+          '<svg viewBox="0 0 120 60"><polyline points="8,44 30,30 52,36 74,14 98,22 112,8" />' +
+          '<circle cx="8" cy="44" r="2"/><circle cx="30" cy="30" r="2.6"/><circle cx="52" cy="36" r="1.8"/>' +
+          '<circle cx="74" cy="14" r="3"/><circle cx="98" cy="22" r="2"/><circle cx="112" cy="8" r="1.6"/></svg>';
+        card.append(sky);
+      }
+      const text = el("span", "tile-text");
+      const name = el("span", "tile-name");
+      name.textContent = item.company;
+      const role = el("span", "tile-role");
+      role.textContent = item.role;
+      text.append(name, role);
+      card.append(text);
+      card.addEventListener("click", () => openDialog(item));
+      featured.append(card);
+    });
+  }
+
+  const earlier = document.getElementById("experience-earlier");
+  if (earlier) {
+    shown.filter((item) => !item.featured).forEach((item) => {
+      const li = el("li");
+      const row = el("button", "row", { type: "button", "aria-haspopup": "dialog", "aria-label": item.title });
+      const chip = el("span", "row-chip");
+      chip.style.setProperty("--tile-bg", item.theme.bg);
+      chip.append(el("img", "", { src: item.logo, alt: "", loading: "lazy", decoding: "async" }));
+      const text = el("span", "row-text");
+      const name = el("span", "row-title");
+      name.textContent = item.company;
+      const role = el("span", "row-sub");
+      role.textContent = item.role;
+      text.append(name, role);
+      row.append(chip, text);
+      if (item.stat) {
+        const stat = el("span", "row-stat");
+        const v = el("strong");
+        v.textContent = item.stat.value;
+        stat.append(v, " " + item.stat.label);
+        row.append(stat);
+      }
+      row.append(el("span", "row-arrow", { "aria-hidden": "true" }));
+      row.lastChild.textContent = "→";
+      row.addEventListener("click", () => openDialog(item));
+      li.append(row);
+      earlier.append(li);
     });
   }
 
@@ -79,19 +124,166 @@
     dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
   }
 
-  /* ---------- link tiles ---------- */
+  /* ---------- projects: build cards with looping clips + publications ---------- */
 
-  const linksGrid = document.getElementById("links-grid");
-  if (linksGrid) {
-    data.links.forEach((item) => {
-      const tile = el("a", "tile", { href: item.href, target: "_blank", rel: "noopener" });
-      applyTheme(tile, item.theme);
-      tile.append(tileInner(item));
-      linksGrid.append(tile);
+  const linkAttrs = (href) =>
+    // other sites open in a new tab; our own project pages open in place
+    /^https?:\/\//.test(href) ? { href, target: "_blank", rel: "noopener" } : { href };
+
+  const clips = [];
+  const projectGrid = document.getElementById("projects-grid");
+  if (projectGrid) {
+    data.projects.filter((p) => p.kind !== "guide").forEach((p) => {
+      const card = el("a", "project-card", linkAttrs(p.href));
+      const media = el("span", "project-media");
+      if (p.video) {
+        // the clip loads only when it scrolls near the viewport (see below)
+        const video = el("video", "", { poster: p.poster || p.image, preload: "none", "aria-hidden": "true" });
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.setAttribute("muted", "");
+        video.setAttribute("playsinline", "");
+        video.dataset.src = p.video;
+        media.append(video);
+        clips.push(video);
+      } else {
+        media.append(el("img", "", { src: p.image, alt: "", loading: "lazy", decoding: "async" }));
+      }
+      const body = el("span", "project-body");
+      const t = el("span", "project-title");
+      t.textContent = p.title;
+      const sub = el("span", "project-sub");
+      sub.textContent = p.subtitle || "";
+      body.append(t, sub);
+      if (p.blurb) {
+        const blurb = el("span", "project-blurb");
+        blurb.textContent = p.blurb;
+        body.append(blurb);
+      }
+      card.append(media, body);
+      projectGrid.append(card);
     });
   }
 
-  /* ---------- shelves (projects + interests) ---------- */
+  const pubs = document.getElementById("publications");
+  if (pubs) {
+    data.projects.filter((p) => p.kind === "guide").forEach((p) => {
+      const li = el("li");
+      const row = el("a", "row", linkAttrs(p.href));
+      const text = el("span", "row-text");
+      const t = el("span", "row-title");
+      t.textContent = p.title;
+      const sub = el("span", "row-sub");
+      sub.textContent = p.subtitle || "";
+      text.append(t, sub);
+      const arrow = el("span", "row-arrow", { "aria-hidden": "true" });
+      arrow.textContent = "→";
+      row.append(text, arrow);
+      li.append(row);
+      pubs.append(li);
+    });
+  }
+
+  // play clips only while on screen; with reduced motion they stay on the poster
+  if (clips.length && !reduceMotion && "IntersectionObserver" in window) {
+    const clipIO = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ target: v, isIntersecting }) => {
+          if (isIntersecting) {
+            if (!v.src) v.src = v.dataset.src;
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      },
+      { rootMargin: "120px 0px", threshold: 0.2 }
+    );
+    clips.forEach((v) => clipIO.observe(v));
+  }
+
+  /* ---------- now ---------- */
+
+  const nowList = document.getElementById("now-list");
+  if (nowList && data.now) {
+    data.now.items.forEach((item) => {
+      const row = el("div", "now-row");
+      const dt = el("dt");
+      dt.textContent = item.label;
+      const dd = el("dd");
+      dd.innerHTML = item.text; // trusted content from data.js (may contain a link)
+      row.append(dt, dd);
+      nowList.append(row);
+    });
+    const updated = document.getElementById("now-updated");
+    if (updated) updated.textContent = `Updated ${data.now.updated}.`;
+  }
+
+  /* ---------- links (sidebar + footer) ---------- */
+
+  document.querySelectorAll("[data-links]").forEach((list) => {
+    const side = list.dataset.links === "side";
+    data.links
+      .filter((item) => !(side && item.footerOnly))
+      .forEach((item) => {
+        const li = el("li");
+        const a = el("a", "", { href: item.href, target: "_blank", rel: "noopener" });
+        a.textContent = item.name + " ";
+        const arrow = el("span", "", { "aria-hidden": "true" });
+        arrow.textContent = "↗";
+        a.append(arrow);
+        li.append(a);
+        list.append(li);
+      });
+  });
+
+  /* ---------- local time in Durham (Eastern) ---------- */
+
+  const clocks = document.querySelectorAll("[data-clock]");
+  if (clocks.length) {
+    const fmt = new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: "America/New_York",
+    });
+    const tick = () => {
+      const t = ` · ${fmt.format(new Date())} ET`;
+      clocks.forEach((c) => (c.textContent = t));
+    };
+    tick();
+    setInterval(tick, 30 * 1000);
+  }
+
+  /* ---------- starfield behind the hero ---------- */
+
+  const starfield = document.querySelector(".starfield");
+  if (starfield) {
+    // a fixed seed so the sky is the same on every visit
+    let seed = 7;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 60");
+    svg.setAttribute("preserveAspectRatio", "xMaxYMin slice");
+    for (let i = 0; i < 46; i++) {
+      const c = document.createElementNS(NS, "circle");
+      // denser toward the top right, thinning out toward the headline
+      const x = 30 + Math.pow(rand(), 0.6) * 70;
+      const y = Math.pow(rand(), 1.4) * 60;
+      c.setAttribute("cx", x.toFixed(2));
+      c.setAttribute("cy", y.toFixed(2));
+      c.setAttribute("r", (0.12 + rand() * 0.28).toFixed(2));
+      if (i % 5 === 0) {
+        c.setAttribute("class", "twinkle");
+        c.style.animationDelay = `${(rand() * 6).toFixed(2)}s`;
+      }
+      svg.append(c);
+    }
+    starfield.append(svg);
+  }
+
+  /* ---------- shelf (interests) ---------- */
 
   function buildShelf(containerId, items) {
     const shelf = document.getElementById(containerId);
@@ -158,14 +350,12 @@
     window.addEventListener("resize", updateButtons);
   }
 
-  buildShelf("projects-shelf", data.projects);
   buildShelf("interests-shelf", data.interests);
 
   /* ---------- scroll-reveal ---------- */
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const revealables = document.querySelectorAll(
-    ".tile, .shelf-item, .section-head, .hero > *"
+    ".tile, .row-list > li, .project-card, .now-row, .shelf-item, .section-head, .hero > :not(.starfield)"
   );
   // stagger by position within each container so items reveal left to right
   const siblingCounts = new Map();

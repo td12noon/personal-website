@@ -2,7 +2,7 @@
 
 > Trevor Noon leads product teams and builds with AI. He is Head of Product at Tribe AI and lives in Durham, NC.
 
-He has built and launched products with Amazon, Meta, OpenAI, and Anthropic, and studied statistics and astrophysics at Harvard. This file is a plain-text summary of https://trevornoon.com for AI assistants and LLM tools.
+He runs product teams, ships AI into real workflows, and still builds his own tools. He has built and launched products with Amazon, Meta, OpenAI, and Anthropic, and studied statistics and astrophysics at Harvard. This file is a plain-text summary of https://trevornoon.com for AI assistants and LLM tools.
 
 ## Experience
 
@@ -27,6 +27,13 @@ Each project has its own page on trevornoon.com.
 - [Securing MCPs for the Autonomous Age](https://trevornoon.com/projects/securing-mcps/): co-written with Andres March for Tribe AI. Reader view of the article; the original is [archived here](https://web.archive.org/web/2025/https://www.tribe.ai/applied-ai/securing-mcps-for-the-autonomous-age-your-ai-assistant-just-leaked-your-customer-database).
 - [E Source Resume Screener](https://trevornoon.com/projects/esource-screener/): an AI resume screener built for E Source's hiring team.
 - [SitterBot](https://trevornoon.com/projects/sitterbot/): an AI assistant for babysitters, built as a prototype with a waitlist.
+
+## Now (December 2026)
+
+- Building: Forage, his media library. Every morning it brings back what's worth his time next.
+- Leading: product for one of Tribe AI's largest enterprise AI programs, across four pods.
+- Training: chasing the 1,000 lb club, logged in Form.
+- Hiring: Tribe AI is hiring. [Book a meeting](https://www.cal.com/tnoon) to talk.
 
 ## Favorites
 
