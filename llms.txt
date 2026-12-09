@@ -2,7 +2,7 @@
 
 > Trevor Noon leads product teams and builds with AI. He is Head of Product at Tribe AI and lives in Durham, NC.
 
-He runs product teams, ships AI into real workflows, and still builds his own tools. He has built and launched products with Amazon, Meta, OpenAI, and Anthropic, and studied statistics and astrophysics at Harvard. This file is a plain-text summary of https://trevornoon.com for AI assistants and LLM tools.
+He has built and launched products with Amazon, Meta, OpenAI, and Anthropic, and studied statistics and astrophysics at Harvard. This file is a plain-text summary of https://trevornoon.com for AI assistants and LLM tools.
 
 ## Experience
 

@@ -18,18 +18,29 @@ window.SITE_DATA = {
     {
       company: "Tribe AI",
       featured: true,
-      stat: { value: "30+", label: "people across four product pods" },
+      current: true, // the big "Now" card at the top of Experience
+      stat: { value: "Fortune 1000", label: "enterprise AI, built and shipped to production" },
       role: "Head of Product",
       title: "Head of Product @ Tribe AI",
       logo: "images/logos/tribe.svg",
       theme: { bg: "#65D9EE", ink: "dark" },
+      // "Now": what I'm up to this month, shown inside the Tribe card.
+      // Update `updated` whenever you change it. Items may contain trusted HTML links.
+      now: {
+        updated: "December 2026",
+        items: [
+          { label: "Building", text: "Forage, my media library. Every morning it brings back what's worth my time next." },
+          { label: "Training", text: "Chasing the 1,000 lb club, logged in Form." },
+          { label: "Hiring", text: "Tribe AI is hiring. <a href='https://www.cal.com/tnoon' target='_blank' rel='noopener'>Grab time with me</a> if you want to talk." },
+        ],
+      },
       description:
         "Tribe AI designs and builds production AI solutions for Fortune 1000 companies. I lead product for one of Tribe's largest enterprise AI programs, spanning four product pods with 30+ engineers, designers, and data scientists. We are hiring!",
     },
     {
       company: "Anthropic",
       featured: true,
-      stat: { value: "MCP", label: "infrastructure and a security guide" },
+      note: "Built core infrastructure for Anthropic's MCP offering.",
       role: "MCP Consultant",
       title: "MCP Consultant @ Anthropic",
       logo: "images/logos/anthropic.png",
@@ -40,7 +51,7 @@ window.SITE_DATA = {
     {
       company: "Meta",
       featured: true,
-      stat: { value: "Millions", label: "of developers on the Llama API" },
+      note: "Led developer experience for the Llama API.",
       role: "Llama API Consultant",
       title: "Llama API Consultant @ Meta",
       logo: "images/logos/meta.png",
@@ -142,14 +153,13 @@ window.SITE_DATA = {
   ],
 
   // Each project opens its own page in projects/<slug>/index.html.
-  // Builds show as cards with a short looping clip (muted MP4 + poster,
-  // ~960x600, under 1 MB). Co-authored guides show as a plain list below.
+  // Builds show a short looping clip (muted MP4 + poster, ~960x600, under 1 MB).
+  // Co-authored guides show the publisher's logo on its brand color.
   projects: [
     {
       kind: "build",
       title: "Forage",
       subtitle: "Personal media library",
-      blurb: "Tracks what I'm reading, watching and listening to, and every morning brings back what's worth my time next.",
       href: "projects/forage/",
       image: "images/projects/forage/card.webp",
       video: "images/projects/forage/loop.mp4",
@@ -159,7 +169,6 @@ window.SITE_DATA = {
       kind: "build",
       title: "Form",
       subtitle: "CrossFit training journal",
-      blurb: "Every class and habit adds a token to the day. The tokens stack, and the stacks are my form.",
       href: "projects/form/",
       image: "images/projects/form/card.webp",
       video: "images/projects/form/loop.mp4",
@@ -169,7 +178,6 @@ window.SITE_DATA = {
       kind: "build",
       title: "SitterBot",
       subtitle: "AI babysitting assistant",
-      blurb: "Parents tell it about their kids once, and sitters can ask it anything, any time.",
       href: "projects/sitterbot/",
       image: "images/projects/sitterbot.png",
       video: "images/projects/sitterbot/loop.mp4",
@@ -179,7 +187,6 @@ window.SITE_DATA = {
       kind: "build",
       title: "E Source Resume Screener",
       subtitle: "AI recruitment tool",
-      blurb: "Reads every resume against the job, scores it with the evidence attached, and sorts the pile.",
       href: "projects/esource-screener/",
       image: "images/projects/esource.png",
       video: "images/projects/esource/loop.mp4",
@@ -191,26 +198,20 @@ window.SITE_DATA = {
       subtitle: "Co-author · OpenAI Cookbook",
       href: "projects/openai-model-selection-guide/",
       image: "images/projects/openai_author.png",
+      logo: "images/logos/openai.png",
+      theme: { bg: "#1ED760", ink: "dark" },
     },
     {
       kind: "guide",
       title: "Securing MCPs for the Autonomous Age",
-      subtitle: "Co-author · Tribe AI",
+      subtitle: "Co-author · MCP security",
       href: "projects/securing-mcps/",
       image: "images/projects/anthropic_guide.png",
+      logo: "images/logos/anthropic.png",
+      theme: { bg: "#FF6719", ink: "dark" },
     },
   ],
 
-  // "Now": what I'm up to this month. Update `updated` when you edit it.
-  now: {
-    updated: "December 2026",
-    items: [
-      { label: "Building", text: "Forage, my media library. Every morning it brings back what's worth my time next." },
-      { label: "Leading", text: "Product for one of Tribe AI's largest enterprise AI programs, across four pods." },
-      { label: "Training", text: "Chasing the 1,000 lb club, logged in Form." },
-      { label: "Hiring", text: "Tribe AI is hiring. <a href='https://www.cal.com/tnoon' target='_blank' rel='noopener'>Grab time with me</a> if you want to talk." },
-    ],
-  },
 
   // Links show as a short list in the sidebar and footer.
   links: [
@@ -241,6 +242,7 @@ window.SITE_DATA = {
       tagline: "Personal account",
       href: "https://www.youtube.com/channel/UCqG_H5pwLAxD9Jq0kmthuqw",
       logo: "images/logos/youtube.png",
+      footerOnly: true,
       theme: { bg: "#CC0000", ink: "light" },
     },
   ],

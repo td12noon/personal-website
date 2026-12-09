@@ -849,7 +849,7 @@ dialog[open] .dialog-inner {
 }
 
 /* ==========================================================================
-   Hero extras: starfield, glyphs, credentials line
+   Hero extras: starfield
    ========================================================================== */
 
 .hero {
@@ -890,30 +890,6 @@ dialog[open] .dialog-inner {
     }
 }
 
-.glyph {
-    display: inline-block;
-    color: var(--accent);
-    font-size: 0.85em;
-    margin: 0 0.1em;
-    font-variant-emoji: text;
-}
-
-.hero-copy {
-    color: var(--ink);
-}
-
-.hero-cred {
-    max-width: 60ch;
-    margin-top: 12px;
-    font-size: 0.95rem;
-    color: var(--ink-muted);
-}
-
-.hero-cred strong {
-    font-weight: 600;
-    color: var(--ink);
-}
-
 /* ==========================================================================
    Section intros + sub-headings
    ========================================================================== */
@@ -949,13 +925,17 @@ dialog[open] .dialog-inner {
     gap: 18px;
 }
 
+/* fixed logo size, and cards stretch to their grid row, so the big Tribe
+   card and its neighbours always line up */
 .feature-card {
-    aspect-ratio: 5 / 4;
+    aspect-ratio: auto;
+    min-height: clamp(200px, 17vw, 232px);
     gap: 10px;
 }
 
 .feature-card .tile-logo {
-    height: 22%;
+    height: 44px;
+    flex: none;
 }
 
 .feature-stat {
@@ -985,11 +965,22 @@ dialog[open] .dialog-inner {
     border-top-color: color-mix(in srgb, currentColor 22%, transparent);
 }
 
+/* a short sentence in place of a number (roles without a hard metric) */
+.feature-note {
+    margin-top: auto;
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    max-width: 22ch;
+}
+
+/* Harvard: Big Dipper + bell curve */
 .feature-constellation {
     margin-top: auto;
-    width: 62%;
-    max-width: 170px;
-    opacity: 0.8;
+    width: 86%;
+    max-width: 230px;
 }
 
 .feature-constellation svg {
@@ -997,13 +988,147 @@ dialog[open] .dialog-inner {
     width: 100%;
     fill: currentColor;
     stroke: currentColor;
-    stroke-width: 0.8;
-    stroke-dasharray: 2 3;
+    overflow: visible;
 }
 
-.feature-constellation polyline {
+.feature-constellation circle {
+    stroke: none;
+}
+
+.feature-constellation .sky-line {
     fill: none;
+    stroke-width: 0.8;
+    stroke-dasharray: 2 3;
     opacity: 0.6;
+}
+
+.feature-constellation .sky-curve {
+    fill: none;
+    stroke-width: 1.6;
+}
+
+/* the current role: spans two columns and two rows, ringed in the accent */
+.feature-current {
+    grid-column: span 2;
+    grid-row: span 2;
+    aspect-ratio: auto;
+    cursor: default;
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), var(--shadow-2);
+}
+
+.feature-current:hover {
+    transform: none;
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), var(--shadow-2);
+}
+
+.feature-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    height: 48px;
+    flex: none;
+}
+
+.feature-top .tile-logo {
+    height: 100%;
+}
+
+.now-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #17171C;
+    color: #fff;
+}
+
+.now-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3DDC84;
+    box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6);
+    animation: pulse 2s ease-out infinite;
+}
+
+@keyframes pulse {
+    to {
+        box-shadow: 0 0 0 7px rgba(61, 220, 132, 0);
+    }
+}
+
+.feature-current .feature-stat {
+    margin-top: 8px;
+}
+
+.feature-current .feature-stat-value {
+    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+}
+
+.feature-current .tile-text {
+    margin-top: 4px;
+}
+
+.now-list {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    margin-top: auto;
+}
+
+.now-row {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 12px;
+    padding: 7px 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.now-row dt {
+    font-weight: 700;
+}
+
+.now-row dd a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+}
+
+.feature-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.feature-more {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.feature-more:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.now-updated {
+    font-size: 0.75rem;
+    opacity: 0.75;
 }
 
 /* no stat: let the name and role sit at the bottom on their own */
@@ -1103,13 +1228,13 @@ dialog[open] .dialog-inner {
 }
 
 /* ==========================================================================
-   Projects: build cards with looping clips
+   Projects + publications: one compact grid
    ========================================================================== */
 
 .project-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 22px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
 }
 
 .project-card {
@@ -1124,11 +1249,12 @@ dialog[open] .dialog-inner {
 }
 
 .project-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     box-shadow: var(--shadow-2);
 }
 
 .project-media {
+    position: relative;
     display: block;
     aspect-ratio: 16 / 10;
     background: var(--line);
@@ -1136,24 +1262,55 @@ dialog[open] .dialog-inner {
 }
 
 .project-media video,
-.project-media img {
+.project-media > img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
 }
 
+/* publications: publisher logo on its brand color */
+.project-media-logo {
+    background: var(--tile-bg);
+    display: grid;
+    place-items: center;
+}
+
+.project-media-logo > img {
+    width: auto;
+    height: 38%;
+    object-fit: contain;
+    transition: transform 0.5s var(--ease-out);
+}
+
+.project-card:hover .project-media-logo > img {
+    transform: scale(1.06);
+}
+
+.project-tag {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    opacity: 0.8;
+}
+
 .project-body {
     display: flex;
     flex-direction: column;
-    padding: 16px 18px 18px;
+    padding: 12px 14px 14px;
 }
 
 .project-title {
-    font-family: var(--font-display);
-    font-size: 1.15rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    font-size: 0.95rem;
+    line-height: 1.3;
 }
 
 .project-card:hover .project-title {
@@ -1161,92 +1318,8 @@ dialog[open] .dialog-inner {
 }
 
 .project-sub {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--ink-muted);
-}
-
-.project-blurb {
-    margin-top: 8px;
-    font-size: 0.92rem;
-    color: var(--ink-muted);
-}
-
-/* ==========================================================================
-   Now
-   ========================================================================== */
-
-.now-list {
-    border-top: 1px solid var(--line);
-}
-
-.now-row {
-    display: grid;
-    grid-template-columns: 110px 1fr;
-    gap: 16px;
-    padding: 14px 6px;
-    border-bottom: 1px solid var(--line);
-}
-
-.now-row dt {
-    font-family: var(--font-display);
-    font-weight: 600;
-    color: var(--accent);
-}
-
-.now-row dd a {
-    color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-/* ==========================================================================
-   Hiring banner (scrolling)
-   ========================================================================== */
-
-.marquee {
-    display: block;
-    overflow: hidden;
-    margin: 8px calc(-1 * clamp(20px, 4vw, 56px)) 40px;
-    padding: 18px 0;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-}
-
-.marquee-track {
-    display: inline-flex;
-    align-items: center;
-    gap: 28px;
-    white-space: nowrap;
-    font-family: var(--font-display);
-    font-size: clamp(1.8rem, 4.4vw, 3.4rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    color: var(--ink);
-    animation: marquee 36s linear infinite;
-}
-
-.marquee-track i {
-    font-style: normal;
-    color: var(--accent);
-    font-size: 0.6em;
-    font-variant-emoji: text;
-}
-
-/* the track holds the phrase twice, so sliding by half loops seamlessly */
-@keyframes marquee {
-    to {
-        transform: translateX(calc(-50% - 14px));
-    }
-}
-
-.marquee:hover .marquee-track {
-    animation-play-state: paused;
-    color: var(--accent);
-}
-
-.marquee:focus-visible {
-    outline-offset: -2px;
 }
 
 /* ==========================================================================
@@ -1309,7 +1382,7 @@ dialog[open] .dialog-inner {
     }
     .orbit,
     .starfield .twinkle,
-    .marquee-track {
+    .now-badge::before {
         animation: none;
     }
     /* keep the toast readable without its entrance animation */
@@ -1426,7 +1499,8 @@ dialog[open] .dialog-inner {
     }
 
     .project-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 
     .avatar-wrap {
@@ -1454,7 +1528,7 @@ dialog[open] .dialog-inner {
 
     .now-row {
         grid-template-columns: 1fr;
-        gap: 2px;
+        gap: 0;
     }
 
     .footer-links {
@@ -1483,8 +1557,12 @@ dialog[open] .dialog-inner {
         padding: 14px;
     }
 
+    .feature-current {
+        grid-row: auto;
+    }
+
     .feature-card .tile-logo {
-        height: 28px;
+        height: 30px;
     }
 
     .feature-stat-value {

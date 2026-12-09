@@ -37,13 +37,97 @@
 
   const shown = data.experience.filter((item) => !item.hidden);
 
+  // Harvard's card: the Big Dipper, plus a bell curve for the statistics half
+  const HARVARD_SKY =
+    '<svg viewBox="0 0 160 64">' +
+    '<polyline class="sky-line" points="6,18 26,12 42,17 57,25 63,45 89,50 95,28 57,25" />' +
+    '<circle cx="6" cy="18" r="2.2"/><circle cx="26" cy="12" r="2.4"/><circle cx="29" cy="7" r="1"/>' +
+    '<circle cx="42" cy="17" r="2.5"/><circle cx="57" cy="25" r="1.8"/><circle cx="63" cy="45" r="2.2"/>' +
+    '<circle cx="89" cy="50" r="2.4"/><circle cx="95" cy="28" r="2.6"/>' +
+    '<path class="sky-curve" d="M112 56 C124 56 126 22 136 22 C146 22 148 56 160 56" />' +
+    '<line class="sky-line" x1="136" y1="22" x2="136" y2="56" />' +
+    "</svg>";
+
+  function cardText(item) {
+    const text = el("span", "tile-text");
+    const name = el("span", "tile-name");
+    name.textContent = item.company;
+    const role = el("span", "tile-role");
+    role.textContent = item.role;
+    text.append(name, role);
+    return text;
+  }
+
+  function cardLead(item) {
+    if (item.stat) {
+      const stat = el("span", "feature-stat");
+      const v = el("span", "feature-stat-value");
+      v.textContent = item.stat.value;
+      const l = el("span", "feature-stat-label");
+      l.textContent = item.stat.label;
+      stat.append(v, l);
+      return stat;
+    }
+    if (item.note) {
+      const note = el("span", "feature-note");
+      note.textContent = item.note;
+      return note;
+    }
+    const sky = el("span", "feature-constellation", { "aria-hidden": "true" });
+    sky.innerHTML = HARVARD_SKY;
+    return sky;
+  }
+
+  // the current role: a bigger card with a "Now" list. It holds links, so it
+  // is not itself a button; "The full story" opens the dialog instead.
+  function currentCard(item) {
+    const card = el("article", "tile feature-card feature-current", { "aria-label": item.title });
+    applyTheme(card, item.theme);
+    const top = el("span", "feature-top");
+    top.append(el("img", "tile-logo", { src: item.logo, alt: "", decoding: "async" }));
+    const badge = el("span", "now-badge");
+    badge.textContent = "Now";
+    top.append(badge);
+    card.append(top, cardLead(item), cardText(item));
+    if (item.now) {
+      const list = el("dl", "now-list");
+      item.now.items.forEach((n) => {
+        const row = el("div", "now-row");
+        const dt = el("dt");
+        dt.textContent = n.label;
+        const dd = el("dd");
+        dd.innerHTML = n.text; // trusted content from data.js (may contain a link)
+        row.append(dt, dd);
+        list.append(row);
+      });
+      card.append(list);
+    }
+    const foot = el("span", "feature-foot");
+    const more = el("button", "feature-more", { type: "button", "aria-haspopup": "dialog" });
+    more.textContent = "The full story →";
+    more.addEventListener("click", () => openDialog(item));
+    foot.append(more);
+    if (item.now && item.now.updated) {
+      const upd = el("span", "now-updated");
+      upd.textContent = `Updated ${item.now.updated}`;
+      foot.append(upd);
+    }
+    card.append(foot);
+    return card;
+  }
+
   const featured = document.getElementById("experience-featured");
   if (featured) {
     shown.filter((item) => item.featured).forEach((item) => {
+      if (item.current) {
+        featured.append(currentCard(item));
+        return;
+      }
       const card = el("button", "tile feature-card", { type: "button" });
       applyTheme(card, item.theme);
       card.setAttribute("aria-haspopup", "dialog");
       card.setAttribute("aria-label", item.title);
+      card.addEventListener("click", () => openDialog(item));
       if (item.confidential) {
         // confidential cards show only the brand color and a label
         const veil = el("span", "tile-veil");
@@ -51,37 +135,13 @@
         label.textContent = "Confidential";
         veil.append(label);
         card.append(veil);
-        card.addEventListener("click", () => openDialog(item));
-        featured.append(card);
-        return;
+      } else {
+        card.append(
+          el("img", "tile-logo", { src: item.logo, alt: "", loading: "lazy", decoding: "async" }),
+          cardLead(item),
+          cardText(item)
+        );
       }
-      card.append(el("img", "tile-logo", { src: item.logo, alt: "", loading: "lazy", decoding: "async" }));
-      if (item.stat) {
-        const stat = el("span", "feature-stat");
-        const v = el("span", "feature-stat-value");
-        v.textContent = item.stat.value;
-        const l = el("span", "feature-stat-label");
-        l.textContent = item.stat.label;
-        stat.append(v, l);
-        card.append(stat);
-      }
-      else {
-        // no headline number (Harvard): a small constellation fills the space
-        const sky = el("span", "feature-constellation", { "aria-hidden": "true" });
-        sky.innerHTML =
-          '<svg viewBox="0 0 120 60"><polyline points="8,44 30,30 52,36 74,14 98,22 112,8" />' +
-          '<circle cx="8" cy="44" r="2"/><circle cx="30" cy="30" r="2.6"/><circle cx="52" cy="36" r="1.8"/>' +
-          '<circle cx="74" cy="14" r="3"/><circle cx="98" cy="22" r="2"/><circle cx="112" cy="8" r="1.6"/></svg>';
-        card.append(sky);
-      }
-      const text = el("span", "tile-text");
-      const name = el("span", "tile-name");
-      name.textContent = item.company;
-      const role = el("span", "tile-role");
-      role.textContent = item.role;
-      text.append(name, role);
-      card.append(text);
-      card.addEventListener("click", () => openDialog(item));
       featured.append(card);
     });
   }
@@ -133,7 +193,7 @@
   const clips = [];
   const projectGrid = document.getElementById("projects-grid");
   if (projectGrid) {
-    data.projects.filter((p) => p.kind !== "guide").forEach((p) => {
+    data.projects.forEach((p) => {
       const card = el("a", "project-card", linkAttrs(p.href));
       const media = el("span", "project-media");
       if (p.video) {
@@ -147,6 +207,14 @@
         video.dataset.src = p.video;
         media.append(video);
         clips.push(video);
+      } else if (p.logo) {
+        // publications: the publisher's logo on its brand color
+        media.classList.add("project-media-logo");
+        applyTheme(media, p.theme);
+        media.append(el("img", "", { src: p.logo, alt: "", loading: "lazy", decoding: "async" }));
+        const tag = el("span", "project-tag");
+        tag.textContent = "Guide";
+        media.append(tag);
       } else {
         media.append(el("img", "", { src: p.image, alt: "", loading: "lazy", decoding: "async" }));
       }
@@ -156,32 +224,8 @@
       const sub = el("span", "project-sub");
       sub.textContent = p.subtitle || "";
       body.append(t, sub);
-      if (p.blurb) {
-        const blurb = el("span", "project-blurb");
-        blurb.textContent = p.blurb;
-        body.append(blurb);
-      }
       card.append(media, body);
       projectGrid.append(card);
-    });
-  }
-
-  const pubs = document.getElementById("publications");
-  if (pubs) {
-    data.projects.filter((p) => p.kind === "guide").forEach((p) => {
-      const li = el("li");
-      const row = el("a", "row", linkAttrs(p.href));
-      const text = el("span", "row-text");
-      const t = el("span", "row-title");
-      t.textContent = p.title;
-      const sub = el("span", "row-sub");
-      sub.textContent = p.subtitle || "";
-      text.append(t, sub);
-      const arrow = el("span", "row-arrow", { "aria-hidden": "true" });
-      arrow.textContent = "→";
-      row.append(text, arrow);
-      li.append(row);
-      pubs.append(li);
     });
   }
 
@@ -201,23 +245,6 @@
       { rootMargin: "120px 0px", threshold: 0.2 }
     );
     clips.forEach((v) => clipIO.observe(v));
-  }
-
-  /* ---------- now ---------- */
-
-  const nowList = document.getElementById("now-list");
-  if (nowList && data.now) {
-    data.now.items.forEach((item) => {
-      const row = el("div", "now-row");
-      const dt = el("dt");
-      dt.textContent = item.label;
-      const dd = el("dd");
-      dd.innerHTML = item.text; // trusted content from data.js (may contain a link)
-      row.append(dt, dd);
-      nowList.append(row);
-    });
-    const updated = document.getElementById("now-updated");
-    if (updated) updated.textContent = `Updated ${data.now.updated}.`;
   }
 
   /* ---------- links (sidebar + footer) ---------- */
@@ -355,7 +382,7 @@
   /* ---------- scroll-reveal ---------- */
 
   const revealables = document.querySelectorAll(
-    ".tile, .row-list > li, .project-card, .now-row, .shelf-item, .section-head, .hero > :not(.starfield)"
+    ".tile, .row-list > li, .project-card, .shelf-item, .section-head, .hero > :not(.starfield)"
   );
   // stagger by position within each container so items reveal left to right
   const siblingCounts = new Map();
