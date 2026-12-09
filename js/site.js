@@ -15,163 +15,91 @@
     return node;
   }
 
+  function tileInner(item) {
+    const frag = document.createDocumentFragment();
+    if (item.confidential) {
+      // confidential tiles show only the brand color and a label
+      const veil = el("span", "tile-veil");
+      const label = el("span", "tile-veil-label");
+      label.textContent = "Confidential";
+      veil.append(label);
+      frag.append(veil);
+      return frag;
+    }
+    const logo = el("img", "tile-logo", {
+      src: item.logo,
+      alt: "",
+      loading: "lazy",
+      decoding: "async",
+    });
+    const text = el("span", "tile-text");
+    const name = el("span", "tile-name");
+    name.textContent = item.company || item.name;
+    const role = el("span", "tile-role");
+    role.textContent = item.role || item.tagline || "";
+    text.append(name, role);
+    frag.append(logo, text);
+    // top-right corner: a "Now" tag for the current role, else a short metric
+    if (item.current || item.stat) {
+      const badge = el("span", item.current ? "tile-badge tile-badge-now" : "tile-badge");
+      badge.textContent = item.current ? "Now" : item.stat;
+      frag.append(badge);
+    }
+    return frag;
+  }
+
   function applyTheme(node, theme) {
     node.style.setProperty("--tile-bg", theme.bg);
     node.classList.add(theme.ink === "light" ? "tile-ink-light" : "tile-ink-dark");
   }
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ---------- experience: featured cards + an "Earlier" list ---------- */
+  /* ---------- experience tiles ---------- */
 
   const dialog = document.getElementById("experience-dialog");
   const dialogTitle = document.getElementById("dialog-title");
   const dialogBody = document.getElementById("dialog-body");
 
-  function openDialog(item) {
-    dialogTitle.textContent = item.title;
-    // descriptions are trusted site content from data.js and may contain links
-    dialogBody.innerHTML = item.description;
-    dialog.showModal();
-  }
-
-  const shown = data.experience.filter((item) => !item.hidden);
-
-  // Harvard's card: the Big Dipper, plus a bell curve for the statistics half
-  const HARVARD_SKY =
-    '<svg viewBox="0 0 160 64">' +
-    '<polyline class="sky-line" points="6,18 26,12 42,17 57,25 63,45 89,50 95,28 57,25" />' +
-    '<circle cx="6" cy="18" r="2.2"/><circle cx="26" cy="12" r="2.4"/><circle cx="29" cy="7" r="1"/>' +
-    '<circle cx="42" cy="17" r="2.5"/><circle cx="57" cy="25" r="1.8"/><circle cx="63" cy="45" r="2.2"/>' +
-    '<circle cx="89" cy="50" r="2.4"/><circle cx="95" cy="28" r="2.6"/>' +
-    '<path class="sky-curve" d="M112 56 C124 56 126 22 136 22 C146 22 148 56 160 56" />' +
-    '<line class="sky-line" x1="136" y1="22" x2="136" y2="56" />' +
-    "</svg>";
-
-  function cardText(item) {
-    const text = el("span", "tile-text");
-    const name = el("span", "tile-name");
-    name.textContent = item.company;
-    const role = el("span", "tile-role");
-    role.textContent = item.role;
-    text.append(name, role);
-    return text;
-  }
-
-  function cardLead(item) {
-    if (item.stat) {
-      const stat = el("span", "feature-stat");
-      const v = el("span", "feature-stat-value");
-      v.textContent = item.stat.value;
-      const l = el("span", "feature-stat-label");
-      l.textContent = item.stat.label;
-      stat.append(v, l);
-      return stat;
-    }
-    if (item.note) {
-      const note = el("span", "feature-note");
-      note.textContent = item.note;
-      return note;
-    }
-    const sky = el("span", "feature-constellation", { "aria-hidden": "true" });
-    sky.innerHTML = HARVARD_SKY;
-    return sky;
-  }
-
-  // the current role: a bigger card with a "Now" list. It holds links, so it
-  // is not itself a button; "The full story" opens the dialog instead.
-  function currentCard(item) {
-    const card = el("article", "tile feature-card feature-current", { "aria-label": item.title });
-    applyTheme(card, item.theme);
-    const top = el("span", "feature-top");
-    top.append(el("img", "tile-logo", { src: item.logo, alt: "", decoding: "async" }));
-    const badge = el("span", "now-badge");
-    badge.textContent = "Now";
-    top.append(badge);
-    card.append(top, cardLead(item), cardText(item));
-    if (item.now) {
-      const list = el("dl", "now-list");
-      item.now.items.forEach((n) => {
-        const row = el("div", "now-row");
-        const dt = el("dt");
-        dt.textContent = n.label;
-        const dd = el("dd");
-        dd.innerHTML = n.text; // trusted content from data.js (may contain a link)
-        row.append(dt, dd);
-        list.append(row);
+  const expGrid = document.getElementById("experience-grid");
+  if (expGrid) {
+    data.experience.filter((item) => !item.hidden && item.featured).forEach((item) => {
+      const tile = el("button", "tile", { type: "button" });
+      applyTheme(tile, item.theme);
+      tile.setAttribute("aria-haspopup", "dialog");
+      tile.setAttribute("aria-label", item.title);
+      tile.append(tileInner(item));
+      tile.addEventListener("click", () => {
+        dialogTitle.textContent = item.title;
+        // descriptions are trusted site content from data.js and may contain links
+        dialogBody.innerHTML = item.description;
+        dialog.showModal();
       });
-      card.append(list);
-    }
-    const foot = el("span", "feature-foot");
-    const more = el("button", "feature-more", { type: "button", "aria-haspopup": "dialog" });
-    more.textContent = "The full story →";
-    more.addEventListener("click", () => openDialog(item));
-    foot.append(more);
-    if (item.now && item.now.updated) {
-      const upd = el("span", "now-updated");
-      upd.textContent = `Updated ${item.now.updated}`;
-      foot.append(upd);
-    }
-    card.append(foot);
-    return card;
-  }
-
-  const featured = document.getElementById("experience-featured");
-  if (featured) {
-    shown.filter((item) => item.featured).forEach((item) => {
-      if (item.current) {
-        featured.append(currentCard(item));
-        return;
-      }
-      const card = el("button", "tile feature-card", { type: "button" });
-      applyTheme(card, item.theme);
-      card.setAttribute("aria-haspopup", "dialog");
-      card.setAttribute("aria-label", item.title);
-      card.addEventListener("click", () => openDialog(item));
-      if (item.confidential) {
-        // confidential cards show only the brand color and a label
-        const veil = el("span", "tile-veil");
-        const label = el("span", "tile-veil-label");
-        label.textContent = "Confidential";
-        veil.append(label);
-        card.append(veil);
-      } else {
-        card.append(
-          el("img", "tile-logo", { src: item.logo, alt: "", loading: "lazy", decoding: "async" }),
-          cardLead(item),
-          cardText(item)
-        );
-      }
-      featured.append(card);
+      expGrid.append(tile);
     });
   }
 
+  // earlier roles: one compact row of chips that open the same dialog
   const earlier = document.getElementById("experience-earlier");
   if (earlier) {
-    shown.filter((item) => !item.featured).forEach((item) => {
+    data.experience.filter((item) => !item.hidden && !item.featured).forEach((item) => {
       const li = el("li");
-      const row = el("button", "row", { type: "button", "aria-haspopup": "dialog", "aria-label": item.title });
-      const chip = el("span", "row-chip");
-      chip.style.setProperty("--tile-bg", item.theme.bg);
-      chip.append(el("img", "", { src: item.logo, alt: "", loading: "lazy", decoding: "async" }));
-      const text = el("span", "row-text");
-      const name = el("span", "row-title");
+      const chip = el("button", "earlier-chip", { type: "button", "aria-haspopup": "dialog", "aria-label": item.title });
+      const mark = el("span", "earlier-logo");
+      mark.style.setProperty("--tile-bg", item.theme.bg);
+      mark.append(el("img", "", { src: item.logo, alt: "", loading: "lazy", decoding: "async" }));
+      const name = el("span", "earlier-name");
       name.textContent = item.company;
-      const role = el("span", "row-sub");
-      role.textContent = item.role;
-      text.append(name, role);
-      row.append(chip, text);
+      chip.append(mark, name);
       if (item.stat) {
-        const stat = el("span", "row-stat");
-        const v = el("strong");
-        v.textContent = item.stat.value;
-        stat.append(v, " " + item.stat.label);
-        row.append(stat);
+        const stat = el("span", "earlier-stat");
+        stat.textContent = item.stat;
+        chip.append(stat);
       }
-      row.append(el("span", "row-arrow", { "aria-hidden": "true" }));
-      row.lastChild.textContent = "→";
-      row.addEventListener("click", () => openDialog(item));
-      li.append(row);
+      chip.addEventListener("click", () => {
+        dialogTitle.textContent = item.title;
+        dialogBody.innerHTML = item.description; // trusted content from data.js
+        dialog.showModal();
+      });
+      li.append(chip);
       earlier.append(li);
     });
   }
@@ -184,75 +112,12 @@
     dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
   }
 
-  /* ---------- projects: build cards with looping clips + publications ---------- */
-
-  const linkAttrs = (href) =>
-    // other sites open in a new tab; our own project pages open in place
-    /^https?:\/\//.test(href) ? { href, target: "_blank", rel: "noopener" } : { href };
-
-  const clips = [];
-  const projectGrid = document.getElementById("projects-grid");
-  if (projectGrid) {
-    data.projects.forEach((p) => {
-      const card = el("a", "project-card", linkAttrs(p.href));
-      const media = el("span", "project-media");
-      if (p.video) {
-        // the clip loads only when it scrolls near the viewport (see below)
-        const video = el("video", "", { poster: p.poster || p.image, preload: "none", "aria-hidden": "true" });
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-        video.setAttribute("muted", "");
-        video.setAttribute("playsinline", "");
-        video.dataset.src = p.video;
-        media.append(video);
-        clips.push(video);
-      } else if (p.logo) {
-        // publications: the publisher's logo on its brand color
-        media.classList.add("project-media-logo");
-        applyTheme(media, p.theme);
-        media.append(el("img", "", { src: p.logo, alt: "", loading: "lazy", decoding: "async" }));
-        const tag = el("span", "project-tag");
-        tag.textContent = "Guide";
-        media.append(tag);
-      } else {
-        media.append(el("img", "", { src: p.image, alt: "", loading: "lazy", decoding: "async" }));
-      }
-      const body = el("span", "project-body");
-      const t = el("span", "project-title");
-      t.textContent = p.title;
-      const sub = el("span", "project-sub");
-      sub.textContent = p.subtitle || "";
-      body.append(t, sub);
-      card.append(media, body);
-      projectGrid.append(card);
-    });
-  }
-
-  // play clips only while on screen; with reduced motion they stay on the poster
-  if (clips.length && !reduceMotion && "IntersectionObserver" in window) {
-    const clipIO = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(({ target: v, isIntersecting }) => {
-          if (isIntersecting) {
-            if (!v.src) v.src = v.dataset.src;
-            v.play().catch(() => {});
-          } else {
-            v.pause();
-          }
-        });
-      },
-      { rootMargin: "120px 0px", threshold: 0.2 }
-    );
-    clips.forEach((v) => clipIO.observe(v));
-  }
-
   /* ---------- links (sidebar + footer) ---------- */
 
   document.querySelectorAll("[data-links]").forEach((list) => {
     const side = list.dataset.links === "side";
     data.links
-      .filter((item) => !(side && item.footerOnly))
+      .filter((item) => !item.hidden && !(side && item.footerOnly))
       .forEach((item) => {
         const li = el("li");
         const a = el("a", "", { href: item.href, target: "_blank", rel: "noopener" });
@@ -296,10 +161,8 @@
     for (let i = 0; i < 46; i++) {
       const c = document.createElementNS(NS, "circle");
       // denser toward the top right, thinning out toward the headline
-      const x = 30 + Math.pow(rand(), 0.6) * 70;
-      const y = Math.pow(rand(), 1.4) * 60;
-      c.setAttribute("cx", x.toFixed(2));
-      c.setAttribute("cy", y.toFixed(2));
+      c.setAttribute("cx", (30 + Math.pow(rand(), 0.6) * 70).toFixed(2));
+      c.setAttribute("cy", (Math.pow(rand(), 1.4) * 60).toFixed(2));
       c.setAttribute("r", (0.12 + rand() * 0.28).toFixed(2));
       if (i % 5 === 0) {
         c.setAttribute("class", "twinkle");
@@ -310,7 +173,7 @@
     starfield.append(svg);
   }
 
-  /* ---------- shelf (interests) ---------- */
+  /* ---------- shelves (projects + interests) ---------- */
 
   function buildShelf(containerId, items) {
     const shelf = document.getElementById(containerId);
@@ -377,12 +240,14 @@
     window.addEventListener("resize", updateButtons);
   }
 
+  buildShelf("projects-shelf", data.projects);
   buildShelf("interests-shelf", data.interests);
 
   /* ---------- scroll-reveal ---------- */
 
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const revealables = document.querySelectorAll(
-    ".tile, .row-list > li, .project-card, .shelf-item, .section-head, .hero > :not(.starfield)"
+    ".tile, .earlier, .shelf-item, .section-head, .hero > :not(.starfield)"
   );
   // stagger by position within each container so items reveal left to right
   const siblingCounts = new Map();

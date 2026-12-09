@@ -23,20 +23,17 @@ This is a static personal website/portfolio for Trevor Noon built with vanilla H
 
 Cards are generated in code; there are no Figma-designed tile images anymore.
 
-**To add/edit an experience or link card**, edit `js/data.js`:
+**To add/edit an experience card or link**, edit `js/data.js`:
 1. Drop a transparent logo (PNG or SVG) in `images/logos/` (any reasonable size; it renders ~60px tall)
 2. Add an entry with `company`, `role`, `title`, `logo`, `description`, and a `theme`:
    - `theme.bg` — any CSS background (solid color or gradient) for the tile
    - `theme.ink` — `"light"` or `"dark"` text on that background
 3. Optional flags: `confidential: true` (veils the tile), `hidden: true` (keeps the entry without rendering it)
-4. `featured: true` puts the entry in the big card grid at the top of Experience (keep it to six); everything else is a row in the "Earlier" list. Each featured card leads with one of: `stat: { value, label }` (a headline number, e.g. `"$52.5M"`, `"saved with ML forecasting at AWS"`), `note` (a short sentence, for roles without a hard number), or neither (Harvard: the Big Dipper and a bell curve). Rows in "Earlier" show `stat` too.
-5. `current: true` (Tribe) makes the big two-by-two card ringed in the accent with a "Now" badge. Its `now: { updated, items: [{ label, text }] }` is the "what I'm up to this month" list; update `updated` whenever you change it. Items may contain trusted HTML links.
+4. `featured: true` makes a full tile (keep it to six: a 3×2 grid); every other entry is a small chip in the "Earlier" row under the grid, which opens the same dialog. `stat` is a short metric shown as a pill in the tile's (or chip's) top-right corner, e.g. `"$52.5M saved"`. `current: true` shows a pulsing "Now" tag there instead (Tribe).
 
-**Links** (`links` in `data.js`) render as short text lists in the sidebar and footer; `footerOnly: true` keeps one out of the sidebar.
+**Links** (`links` in `data.js`) render as short text lists in the sidebar and footer (there is no Links section). `footerOnly: true` keeps one out of the sidebar; `hidden: true` hides it everywhere.
 
-**Projects** render as one compact 3-column grid (`kind: "build"` and `kind: "guide"`). Builds show a looping clip (`video` = muted MP4 ~960×600 under 1 MB, `poster` = its first frame as WebP, both in `images/projects/<slug>/`); clips play only while on screen and stay on the poster for reduced-motion visitors. Guides show the publisher's `logo` on `theme.bg` with a "Guide" tag. The clips are made by animating the page's existing screenshots in a browser-window frame and recording it frame by frame, so they loop seamlessly.
-
-**Interests** are image cards in the same file — add an object with `image`, and optionally `title`, `subtitle`, `href`. Use `alt` instead of `title` for a linked card that shouldn't show a visible caption (e.g. when the artwork already contains the title). An `href` starting with `http` opens in a new tab; a relative `href` (like `projects/forage/`) opens in place.
+**Projects and interests** are image cards in the same file — add an object with `image`, and optionally `title`, `subtitle`, `href`. Use `alt` instead of `title` for a linked card that shouldn't show a visible caption (e.g. when the artwork already contains the title). An `href` starting with `http` opens in a new tab; a relative `href` (like `projects/forage/`) opens in place.
 
 Modal descriptions may contain trusted HTML (links). Card names/roles are rendered as plain text.
 

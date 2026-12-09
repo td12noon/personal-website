@@ -16,7 +16,7 @@
     --accent-soft: rgba(79, 70, 229, 0.10);
     --glow-a: rgba(99, 102, 241, 0.16);
     --glow-b: rgba(244, 114, 182, 0.10);
-    --star: rgba(79, 70, 229, 0.38); /* hero starfield + avatar orbit */
+    --star: rgba(79, 70, 229, 0.38); /* hero starfield */
 
     /* type */
     --font-display: "Space Grotesk", "Inter", sans-serif;
@@ -319,6 +319,30 @@ section {
     gap: 6px;
 }
 
+.clock {
+    font-variant-numeric: tabular-nums;
+}
+
+.side-links {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 0.85rem;
+    margin-top: -8px;
+}
+
+.side-links a,
+.footer-links a {
+    color: var(--ink-muted);
+    transition: color var(--speed) var(--ease-out);
+}
+
+.side-links a:hover,
+.footer-links a:hover {
+    color: var(--accent);
+}
+
 /* light / dark (defaults to the OS) — deliberately quiet, sits under the bio */
 .theme-picker {
     display: inline-flex;
@@ -381,7 +405,42 @@ section {
    ========================================================================== */
 
 .hero {
+    position: relative;
     padding-top: 24px;
+}
+
+.hero > :not(.starfield) {
+    position: relative; /* stay above the stars */
+}
+
+.starfield {
+    position: absolute;
+    top: -40px;
+    right: calc(-1 * clamp(20px, 4vw, 56px));
+    width: min(70%, 620px);
+    height: calc(100% + 40px);
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
+    mask-image: linear-gradient(to left, #000 40%, transparent);
+}
+
+.starfield svg {
+    width: 100%;
+    height: 100%;
+    fill: var(--star);
+}
+
+.starfield .twinkle {
+    animation: twinkle 6s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.15;
+    }
 }
 
 .hero-title {
@@ -486,6 +545,135 @@ section {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
     gap: 18px;
+}
+
+/* six featured roles: three equal columns, slightly wide so two rows stay short */
+#experience-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#experience-grid .tile {
+    aspect-ratio: 4 / 3;
+}
+
+/* top-right corner of a tile: a short metric, or "Now" on the current role */
+.tile-badge {
+    position: absolute;
+    top: clamp(12px, 7%, 18px);
+    right: clamp(12px, 7%, 18px);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+}
+
+/* keep the logo clear of the badge */
+.tile:has(.tile-badge) .tile-logo {
+    max-width: 48%;
+}
+
+.tile-badge-now {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+    background: #17171C;
+    border-color: #17171C;
+    color: #fff;
+}
+
+.tile-badge-now::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3DDC84;
+    animation: pulse 2s ease-out infinite;
+}
+
+@keyframes pulse {
+    from {
+        box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6);
+    }
+    to {
+        box-shadow: 0 0 0 7px rgba(61, 220, 132, 0);
+    }
+}
+
+/* earlier roles: one compact row of chips */
+.earlier {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 18px;
+}
+
+.earlier-label {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+
+.earlier-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.earlier-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px 4px 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: border-color var(--speed) var(--ease-out), transform var(--speed) var(--ease-out);
+}
+
+.earlier-chip:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.earlier-logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--tile-bg);
+    display: grid;
+    place-items: center;
+    padding: 5px;
+    flex: none;
+}
+
+.earlier-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.earlier-name {
+    font-weight: 600;
+}
+
+.earlier-stat {
+    color: var(--ink-muted);
 }
 
 .tile {
@@ -782,559 +970,19 @@ dialog[open] .dialog-inner {
 }
 
 /* ==========================================================================
-   Sidebar extras: orbiting moon, Durham clock, links
-   ========================================================================== */
-
-.avatar-wrap {
-    position: relative;
-    width: 96px;
-    margin-bottom: 16px;
-}
-
-.avatar-wrap .avatar-btn {
-    margin-bottom: 0;
-}
-
-/* a faint orbit around the headshot with one small moon on it */
-.orbit {
-    position: absolute;
-    inset: -9px;
-    border-radius: 50%;
-    border: 1px dashed var(--star);
-    opacity: 0.7;
-    pointer-events: none;
-    animation: orbit 48s linear infinite;
-}
-
-.orbit-moon {
-    position: absolute;
-    top: 50%;
-    right: -4px;
-    width: 7px;
-    height: 7px;
-    margin-top: -3.5px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px var(--bg);
-}
-
-@keyframes orbit {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-.clock {
-    font-variant-numeric: tabular-nums;
-}
-
-.side-links {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    font-size: 0.85rem;
-    margin-top: -8px;
-}
-
-.side-links a,
-.footer-links a {
-    color: var(--ink-muted);
-    transition: color var(--speed) var(--ease-out);
-}
-
-.side-links a:hover,
-.footer-links a:hover {
-    color: var(--accent);
-}
-
-/* ==========================================================================
-   Hero extras: starfield
-   ========================================================================== */
-
-.hero {
-    position: relative;
-}
-
-.hero > :not(.starfield) {
-    position: relative; /* stay above the stars */
-}
-
-.starfield {
-    position: absolute;
-    top: -40px;
-    right: calc(-1 * clamp(20px, 4vw, 56px));
-    width: min(70%, 620px);
-    height: calc(100% + 40px);
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(to left, #000 40%, transparent);
-    mask-image: linear-gradient(to left, #000 40%, transparent);
-}
-
-.starfield svg {
-    width: 100%;
-    height: 100%;
-    fill: var(--star);
-}
-
-.starfield .twinkle {
-    animation: twinkle 6s ease-in-out infinite;
-}
-
-@keyframes twinkle {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.15;
-    }
-}
-
-/* ==========================================================================
-   Section intros + sub-headings
-   ========================================================================== */
-
-.section-head {
-    flex-wrap: wrap;
-    row-gap: 2px;
-}
-
-.section-intro {
-    flex-basis: 100%;
-    color: var(--ink-muted);
-    font-size: 0.95rem;
-}
-
-.sub-head {
-    font-family: var(--font-display);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin: 36px 0 10px;
-}
-
-/* ==========================================================================
-   Experience: featured cards
-   ========================================================================== */
-
-.feature-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-}
-
-/* fixed logo size, and cards stretch to their grid row, so the big Tribe
-   card and its neighbours always line up */
-.feature-card {
-    aspect-ratio: auto;
-    min-height: clamp(200px, 17vw, 232px);
-    gap: 10px;
-}
-
-.feature-card .tile-logo {
-    height: 44px;
-    flex: none;
-}
-
-.feature-stat {
-    display: flex;
-    flex-direction: column;
-    margin-top: auto;
-}
-
-.feature-stat-value {
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 3vw, 2.4rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1;
-}
-
-.feature-stat-label {
-    font-size: clamp(0.74rem, 1vw, 0.85rem);
-    font-weight: 500;
-    opacity: 0.9;
-    margin-top: 4px;
-}
-
-.feature-card .tile-text {
-    padding-top: 10px;
-    border-top: 1px solid currentColor;
-    border-top-color: color-mix(in srgb, currentColor 22%, transparent);
-}
-
-/* a short sentence in place of a number (roles without a hard metric) */
-.feature-note {
-    margin-top: auto;
-    font-family: var(--font-display);
-    font-size: clamp(1rem, 1.5vw, 1.2rem);
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    max-width: 22ch;
-}
-
-/* Harvard: Big Dipper + bell curve */
-.feature-constellation {
-    margin-top: auto;
-    width: 86%;
-    max-width: 230px;
-}
-
-.feature-constellation svg {
-    display: block;
-    width: 100%;
-    fill: currentColor;
-    stroke: currentColor;
-    overflow: visible;
-}
-
-.feature-constellation circle {
-    stroke: none;
-}
-
-.feature-constellation .sky-line {
-    fill: none;
-    stroke-width: 0.8;
-    stroke-dasharray: 2 3;
-    opacity: 0.6;
-}
-
-.feature-constellation .sky-curve {
-    fill: none;
-    stroke-width: 1.6;
-}
-
-/* the current role: spans two columns and two rows, ringed in the accent */
-.feature-current {
-    grid-column: span 2;
-    grid-row: span 2;
-    aspect-ratio: auto;
-    cursor: default;
-    box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), var(--shadow-2);
-}
-
-.feature-current:hover {
-    transform: none;
-    box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent), var(--shadow-2);
-}
-
-.feature-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    height: 48px;
-    flex: none;
-}
-
-.feature-top .tile-logo {
-    height: 100%;
-}
-
-.now-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    padding: 5px 12px;
-    border-radius: 999px;
-    background: #17171C;
-    color: #fff;
-}
-
-.now-badge::before {
-    content: "";
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #3DDC84;
-    box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6);
-    animation: pulse 2s ease-out infinite;
-}
-
-@keyframes pulse {
-    to {
-        box-shadow: 0 0 0 7px rgba(61, 220, 132, 0);
-    }
-}
-
-.feature-current .feature-stat {
-    margin-top: 8px;
-}
-
-.feature-current .feature-stat-value {
-    font-size: clamp(1.8rem, 3.6vw, 2.8rem);
-}
-
-.feature-current .tile-text {
-    margin-top: 4px;
-}
-
-.now-list {
-    display: flex;
-    flex-direction: column;
-    font-size: 0.9rem;
-    line-height: 1.45;
-    margin-top: auto;
-}
-
-.now-row {
-    display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: 12px;
-    padding: 7px 0;
-    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-}
-
-.now-row dt {
-    font-weight: 700;
-}
-
-.now-row dd a {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    font-weight: 600;
-}
-
-.feature-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 8px;
-    border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-}
-
-.feature-more {
-    background: none;
-    border: 0;
-    padding: 0;
-    color: inherit;
-    font: inherit;
-    font-weight: 600;
-    font-size: 0.88rem;
-    cursor: pointer;
-}
-
-.feature-more:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.now-updated {
-    font-size: 0.75rem;
-    opacity: 0.75;
-}
-
-/* no stat: let the name and role sit at the bottom on their own */
-.feature-card:not(:has(.feature-stat)) .tile-text {
-    margin-top: auto;
-}
-
-/* ==========================================================================
-   Row lists (earlier experience + publications)
-   ========================================================================== */
-
-.row-list {
-    list-style: none;
-    border-top: 1px solid var(--line);
-}
-
-.row-list > li {
-    border-bottom: 1px solid var(--line);
-}
-
-.row {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 6px;
-    background: none;
-    border: 0;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    border-radius: 10px;
-    transition: background var(--speed) var(--ease-out);
-}
-
-.row:hover {
-    background: var(--accent-soft);
-}
-
-.row-chip {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--tile-bg, var(--surface));
-    display: grid;
-    place-items: center;
-    padding: 7px;
-}
-
-.row-chip img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
-.row-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    flex: 1;
-}
-
-.row-title {
-    font-weight: 600;
-    font-size: 0.98rem;
-    line-height: 1.3;
-}
-
-.row-sub {
-    font-size: 0.85rem;
-    color: var(--ink-muted);
-}
-
-.row-stat {
-    font-size: 0.85rem;
-    color: var(--ink-muted);
-    white-space: nowrap;
-}
-
-.row-stat strong {
-    font-family: var(--font-display);
-    font-size: 1.05rem;
-    color: var(--ink);
-}
-
-.row-arrow {
-    color: var(--ink-muted);
-    transition: transform var(--speed) var(--ease-out), color var(--speed) var(--ease-out);
-}
-
-.row:hover .row-arrow {
-    color: var(--accent);
-    transform: translateX(3px);
-}
-
-/* ==========================================================================
-   Projects + publications: one compact grid
-   ========================================================================== */
-
-.project-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-}
-
-.project-card {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: var(--shadow-1);
-    overflow: hidden;
-    transition: transform var(--speed) var(--ease-out), box-shadow var(--speed) var(--ease-out);
-}
-
-.project-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-2);
-}
-
-.project-media {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 10;
-    background: var(--line);
-    overflow: hidden;
-}
-
-.project-media video,
-.project-media > img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-/* publications: publisher logo on its brand color */
-.project-media-logo {
-    background: var(--tile-bg);
-    display: grid;
-    place-items: center;
-}
-
-.project-media-logo > img {
-    width: auto;
-    height: 38%;
-    object-fit: contain;
-    transition: transform 0.5s var(--ease-out);
-}
-
-.project-card:hover .project-media-logo > img {
-    transform: scale(1.06);
-}
-
-.project-tag {
-    position: absolute;
-    left: 12px;
-    top: 12px;
-    font-size: 0.68rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid currentColor;
-    opacity: 0.8;
-}
-
-.project-body {
-    display: flex;
-    flex-direction: column;
-    padding: 12px 14px 14px;
-}
-
-.project-title {
-    font-weight: 600;
-    font-size: 0.95rem;
-    line-height: 1.3;
-}
-
-.project-card:hover .project-title {
-    color: var(--accent);
-}
-
-.project-sub {
-    font-size: 0.8rem;
-    color: var(--ink-muted);
-}
-
-/* ==========================================================================
    Footer
    ========================================================================== */
 
 .site-footer {
     border-top: 1px solid var(--line);
-    padding: 20px 0 8px;
+    padding-top: 20px;
+    margin-top: -8px;
     color: var(--ink-muted);
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 10px 24px;
+    gap: 8px 24px;
 }
 
 .footer-links {
@@ -1343,11 +991,6 @@ dialog[open] .dialog-inner {
     flex-wrap: wrap;
     gap: 6px 20px;
     margin-left: auto;
-}
-
-.footer-copy {
-    flex-basis: 100%;
-    font-size: 0.78rem;
 }
 
 /* ==========================================================================
@@ -1380,9 +1023,8 @@ dialog[open] .dialog-inner {
         opacity: 1;
         transform: none;
     }
-    .orbit,
     .starfield .twinkle,
-    .now-badge::before {
+    .tile-badge-now::before {
         animation: none;
     }
     /* keep the toast readable without its entrance animation */
@@ -1493,24 +1135,25 @@ dialog[open] .dialog-inner {
         gap: 12px;
     }
 
-    .feature-grid {
+    .shelf-item {
+        width: min(62vw, 220px);
+    }
+
+    #experience-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
     }
 
-    .project-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+    #experience-grid .tile {
+        aspect-ratio: 1 / 1;
     }
 
-    .avatar-wrap {
-        grid-row: span 2;
-        width: 64px;
-        margin-bottom: 0;
+    .tile-badge {
+        font-size: 0.66rem;
+        padding: 3px 8px;
     }
 
-    .orbit {
-        inset: -7px;
+    .tile:has(.tile-badge) .tile-logo {
+        max-width: 40%;
     }
 
     .side-links {
@@ -1522,50 +1165,13 @@ dialog[open] .dialog-inner {
         opacity: 0.7;
     }
 
-    .row-stat {
-        display: none;
-    }
-
-    .now-row {
-        grid-template-columns: 1fr;
-        gap: 0;
-    }
-
     .footer-links {
         margin-left: 0;
-    }
-
-    .shelf-item {
-        width: min(62vw, 220px);
     }
 }
 
 @media (max-width: 400px) {
     .tile-grid {
         grid-template-columns: 1fr 1fr;
-    }
-}
-
-@media (max-width: 520px) {
-    .feature-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .feature-card {
-        aspect-ratio: auto;
-        min-height: 190px;
-        padding: 14px;
-    }
-
-    .feature-current {
-        grid-row: auto;
-    }
-
-    .feature-card .tile-logo {
-        height: 30px;
-    }
-
-    .feature-stat-value {
-        font-size: 1.45rem;
     }
 }

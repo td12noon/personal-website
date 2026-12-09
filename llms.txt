@@ -28,13 +28,6 @@ Each project has its own page on trevornoon.com.
 - [E Source Resume Screener](https://trevornoon.com/projects/esource-screener/): an AI resume screener built for E Source's hiring team.
 - [SitterBot](https://trevornoon.com/projects/sitterbot/): an AI assistant for babysitters, built as a prototype with a waitlist.
 
-## Now (December 2026)
-
-- Building: Forage, his media library. Every morning it brings back what's worth his time next.
-- Leading: product for one of Tribe AI's largest enterprise AI programs, across four pods.
-- Training: chasing the 1,000 lb club, logged in Form.
-- Hiring: Tribe AI is hiring. [Book a meeting](https://www.cal.com/tnoon) to talk.
-
 ## Favorites
 
 - Top 10 lists of [films](https://forage.trevornoon.com/favorites?kind=film), [books](https://forage.trevornoon.com/favorites?kind=book) and [newsletters](https://forage.trevornoon.com/favorites?kind=newsletter), kept in Forage.
@@ -44,4 +37,3 @@ Each project has its own page on trevornoon.com.
 - [Book a meeting](https://www.cal.com/tnoon)
 - [LinkedIn](https://www.linkedin.com/in/tnoon)
 - [Resume](https://docs.google.com/document/d/1axLGwBemstmQHP_-UtcZ1BzlMT1qG5wgpcMYeQrzWKI/edit?usp=sharing)
-- [YouTube](https://www.youtube.com/channel/UCqG_H5pwLAxD9Jq0kmthuqw)
