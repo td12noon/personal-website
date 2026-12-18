@@ -30,6 +30,12 @@
     /* motion */
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --speed: 0.3s;
+
+    /* the Tribe business card, from the printed card. The same in light and dark. */
+    --paper: #FDFDFB;
+    --card-ink: #0E1C2F;
+    --card-title: #14446B;
+    --card-link: #1175AF;
 }
 
 /* Dark tokens follow the OS unless the visitor picked a theme with the
@@ -431,18 +437,6 @@ section {
     box-shadow: var(--shadow-2);
 }
 
-.btn-ghost {
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-}
-
-.btn-ghost:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-    color: var(--accent);
-}
-
 /* ==========================================================================
    Section headers
    ========================================================================== */
@@ -496,9 +490,9 @@ section {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    align-items: center;
+    justify-content: center;
     padding: clamp(14px, 9%, 22px);
-    text-align: left;
     font-family: inherit;
     transition: transform var(--speed) var(--ease-out), box-shadow var(--speed) var(--ease-out);
 }
@@ -512,6 +506,18 @@ section {
     transform: translateY(-1px);
 }
 
+/* a double-wide tile, on every screen size */
+.tile-wide {
+    grid-column: span 2;
+    aspect-ratio: 2.1 / 1;
+    align-self: stretch;
+}
+
+/* the tile is hidden while its card is open */
+.tile.is-away {
+    visibility: hidden;
+}
+
 .tile-ink-light {
     color: #fff;
 }
@@ -520,41 +526,35 @@ section {
     color: #17171C;
 }
 
+/* One mark per tile: a logo or an emoji. The name is the tile's label and tooltip. */
 .tile-logo {
-    height: 30%;
-    max-width: 62%;
     width: auto;
-    object-fit: contain;
-    object-position: left top;
-    align-self: flex-start;
-    /* the logo yields space first, never the text */
-    flex: 0 1 auto;
+    height: auto;
+    max-width: 52%;
+    max-height: 42%;
     min-height: 0;
+    object-fit: contain;
+    flex: 0 0 auto;
 }
 
-.tile-text {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    flex: 0 0 auto; /* never shrink: a squeezed block made title and tagline overlap */
+.tile-wide .tile-logo {
+    width: 13%;
+    max-width: 30%;
+    max-height: 48%;
 }
 
-.tile-name {
-    font-family: var(--font-display);
-    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.15;
-    flex: none;
+.tile-has-emoji {
+    container-type: inline-size;
 }
 
-.tile-role {
-    font-size: clamp(0.72rem, 1vw, 0.82rem);
-    font-weight: 500;
-    opacity: 0.9; /* keeps small role text ≥ 4.5:1 on every tile theme */
-    line-height: 1.35;
-    flex: none;
+.tile-emoji,
+.mark-emoji {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    line-height: 1;
+}
+
+.tile-emoji {
+    font-size: 44cqw; /* the tile's padding is outside this width */
 }
 
 /* confidential frost */
@@ -590,6 +590,7 @@ section {
     display: flex;
     gap: 18px;
     overflow-x: auto;
+    overflow-y: hidden; /* the row scrolls sideways only, so the wheel moves the page */
     scrollbar-width: none;
     padding: 6px 6px 10px; /* room for focus rings and the hover lift */
     margin: 0 -6px;
@@ -645,6 +646,31 @@ section {
 
 a.shelf-item:hover .shelf-frame img {
     transform: scale(1.045);
+}
+
+/* a mark card (projects, favorites): one logo or emoji on a flat color, like a tile */
+.shelf-frame.shelf-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tile-bg, var(--surface));
+    container-type: inline-size;
+}
+
+.shelf-frame.shelf-mark .mark-logo {
+    width: auto;
+    height: auto;
+    max-width: 52cqw;
+    max-height: 42cqw;
+    object-fit: contain;
+}
+
+a.shelf-item:hover .shelf-mark .mark-logo {
+    transform: none;
+}
+
+.mark-emoji {
+    font-size: 36cqw;
 }
 
 .shelf-caption {
@@ -718,64 +744,288 @@ dialog::backdrop {
     backdrop-filter: blur(4px);
 }
 
-dialog[open] .dialog-inner {
-    animation: dialog-in 0.35s var(--ease-out);
+/* ---------- the card: a tile turns over and opens (built in js/site.js) ---------- */
+
+.turn-dialog {
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+    width: min(480px, calc(100vw - 32px));
+    max-width: none;
 }
 
-@keyframes dialog-in {
-    from {
-        opacity: 0;
-        transform: translateY(14px) scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: none;
-    }
+.turn-dialog:has(.is-paper) {
+    width: min(520px, calc(100vw - 32px));
 }
 
-.dialog-inner {
-    padding: 28px 30px;
+.turn-dialog::backdrop {
+    animation: backdrop-in 0.3s ease both;
 }
 
-.dialog-inner h3 {
+.turn-dialog.is-closing::backdrop {
+    animation: backdrop-out 0.3s ease both;
+}
+
+@keyframes backdrop-in {
+    from { opacity: 0; }
+}
+
+@keyframes backdrop-out {
+    to { opacity: 0; }
+}
+
+.turn-card {
+    position: relative;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.turn-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+/* front: a copy of the closed tile, at the tile's own size */
+.turn-front {
+    position: absolute;
+    top: 0;
+    transform: rotateY(180deg);
+    background: var(--tile-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(14px, 9%, 22px);
+}
+
+.turn-back {
+    position: relative;
+    transform-origin: 50% 0;
+    filter: drop-shadow(0 14px 22px rgba(10, 10, 20, 0.28));
+}
+
+.turn-sheet {
+    background: var(--tile-bg);
+    border-radius: var(--radius);
+    max-height: calc(100dvh - 124px);
+    overflow-y: auto;
+}
+
+.turn-sheet.is-paper {
+    background: var(--paper);
+    color: var(--card-ink);
+}
+
+.turn-body {
+    padding: 26px 30px 30px;
+}
+
+.is-paper .turn-body {
+    padding: 20px 7.2% 26px;
+}
+
+.turn-logo {
+    height: 44px;
+    width: auto;
+    max-width: 50%;
+    object-fit: contain;
+    object-position: left center;
+    margin-bottom: 22px;
+}
+
+.turn-body h3 {
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     font-weight: 700;
     letter-spacing: -0.01em;
-    padding-right: 32px;
-    margin-bottom: 12px;
+    line-height: 1.25;
+    margin-bottom: 10px;
+    text-wrap: balance;
 }
 
-#dialog-body {
-    color: var(--ink-muted);
+.turn-body > p {
     font-size: 0.95rem;
+    opacity: 0.86;
+    text-wrap: pretty;
 }
 
-#dialog-body a {
-    color: var(--accent);
+.turn-body > p + .roles {
+    margin-top: 20px;
+}
+
+.turn-body a {
     text-decoration: underline;
     text-underline-offset: 3px;
 }
 
-.dialog-close {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink-muted);
-    font-size: 1.1rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: all var(--speed) var(--ease-out);
+.turn-rule {
+    height: 1px;
+    margin: 0 7.2%;
+    background: color-mix(in srgb, var(--card-ink) 12%, transparent);
 }
 
-.dialog-close:hover {
-    color: var(--ink);
-    border-color: var(--ink-muted);
+/* when the card is taller than the screen: a fade and a button at its foot */
+.turn-more {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(20, 20, 28, 0.88);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(10, 10, 20, 0.28);
+    animation: backdrop-in 0.3s 0.5s ease both;
+}
+
+.turn-more[hidden],
+.is-closing .turn-more {
+    display: none;
+}
+
+.turn-more:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.turn-back.has-more .is-paper::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 72px;
+    margin-top: -72px;
+    background: linear-gradient(to top, var(--paper) 20%, transparent);
+    pointer-events: none;
+}
+
+/* the close button sits on the backdrop, above the card */
+.turn-close {
+    position: absolute;
+    top: -48px;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(20, 20, 28, 0.35);
+    color: #fff;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    animation: backdrop-in 0.3s 0.35s ease both;
+}
+
+.is-closing .turn-close {
+    visibility: hidden;
+}
+
+/* ---------- the top of the open Tribe card, built from the real card art ---------- */
+
+/* The marks, the name and the colors are those of the back of the business
+   card. The layout is shorter than the card, so the roles start sooner.
+   Sizes are in cqw (1% of the width inside the padding). */
+.bcard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 4.6% 7.2% 4.8%;
+    background: var(--paper);
+    color: var(--card-ink);
+    container-type: inline-size;
+}
+
+.bcard img {
+    display: block;
+    max-width: none;
+    height: auto;
+}
+
+/* each ratio is the viewBox of its file, so the box is right in every browser */
+.bcard-wordmark { width: 29cqw; aspect-ratio: 62.5 / 10.5; }
+.bcard-mark { justify-self: end; width: 9.3cqw; aspect-ratio: 20 / 23.9; }
+.bcard-name { grid-column: 1 / -1; width: 32.8cqw; aspect-ratio: 70.8 / 10.6; margin-top: 6cqw; }
+
+.bcard-title,
+.bcard-site {
+    align-self: baseline;
+    margin-top: 2.6cqw;
+    font-family: var(--font-body);
+    font-weight: 500;
+    line-height: 1.25;
+    text-transform: uppercase;
+}
+
+.bcard-title {
+    font-size: max(3.18cqw, 11px);
+    letter-spacing: 0.045em;
+    color: var(--card-title);
+}
+
+.bcard-site {
+    justify-self: end;
+    padding-left: 16px;
+    font-size: max(3.04cqw, 11px);
+    letter-spacing: 0.03em;
+    color: var(--card-link);
+}
+
+/* ---------- the list of roles inside an open card ---------- */
+
+.roles {
+    list-style: none;
+    display: grid;
+    gap: 14px;
+}
+
+.roles li + li {
+    border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    padding-top: 14px;
+}
+
+.role-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 16px;
+}
+
+.role-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+
+.role-dates {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.72;
+    white-space: nowrap;
+}
+
+.roles p {
+    margin-top: 6px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    opacity: 0.82;
+    text-wrap: pretty;
 }
 
 /* ==========================================================================
@@ -784,10 +1034,75 @@ dialog[open] .dialog-inner {
 
 .site-footer {
     border-top: 1px solid var(--line);
-    padding-top: 20px;
-    margin-top: -8px;
+    margin-top: 16px;
+    padding-top: 44px;
+}
+
+/* two notes: one for people, one for AI assistants */
+.footer-readers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 56px;
+}
+
+.footer-h {
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+
+.footer-readers p {
+    margin-top: 8px;
+    max-width: 40ch;
     color: var(--ink-muted);
+    text-wrap: pretty;
+}
+
+.footer-readers a {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+}
+
+.footer-readers a:hover {
+    color: var(--accent);
+}
+
+/* the closing line, with the local time (set in js/site.js) */
+.footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 40px;
+    padding: 18px 0 8px;
+    border-top: 1px solid var(--line);
     font-size: 0.82rem;
+    color: var(--ink-muted);
+}
+
+.footer-meta #local-time {
+    font-variant-numeric: tabular-nums;
+}
+
+.footer-meta ul {
+    display: flex;
+    gap: 20px;
+    list-style: none;
+}
+
+.footer-meta a {
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+}
+
+.footer-meta a:hover {
+    color: var(--accent);
+    text-decoration-color: currentColor;
 }
 
 /* ==========================================================================
@@ -936,5 +1251,21 @@ dialog[open] .dialog-inner {
 @media (max-width: 400px) {
     .tile-grid {
         grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .turn-body {
+        padding: 22px 22px 26px;
+    }
+
+    .is-paper .turn-body {
+        padding: 18px 7.2% 24px;
+    }
+}
+
+@media (max-width: 640px) {
+    .footer-readers {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

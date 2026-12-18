@@ -1,12 +1,14 @@
 # Trevor Noon
 
-> Trevor Noon leads product teams and builds with AI. He is Head of Product at Tribe AI and lives in Durham, NC.
+> Trevor Noon leads product teams and builds with AI. He is Group Product Manager at Tribe AI and lives in Durham, NC.
 
 He has built and launched products with Amazon, Meta, OpenAI, and Anthropic, and studied statistics and astrophysics at Harvard. This file is a plain-text summary of https://trevornoon.com for AI assistants and LLM tools.
 
 ## Experience
 
-- Head of Product, Tribe AI: leads product for one of Tribe's largest enterprise AI programs, spanning four product pods with 30+ engineers, designers, and data scientists. Tribe AI designs and builds production AI solutions for Fortune 1000 companies.
+- Group Product Manager, Tribe AI (January 2027 to present): leads product on Tribe's forward-deployed AI engagements, and takes new enterprise programs from the first client problem to AI products in production. Tribe AI designs and builds production AI solutions for Fortune 1000 companies.
+- Lead Forward Deployed Product Manager, Tribe AI (August 2025 to December 2026): led product for Tribe's largest client program, an AI operating system for one of the largest M&A practices in the US. Designed the AI workflows for diligence review, contract analysis, and document markup. Ran four workstreams and a team of PMs, set the roadmap with the firm's executive sponsors, and helped hire the leader who took over the program.
+- AI Product Manager, Tribe AI (March 2024 to August 2025): built production AI products for Fortune 1000 enterprises on CEO- and board-level initiatives.
 - MCP Consultant, Anthropic: built infrastructure for Anthropic's MCP offering and co-authored an MCP security guide.
 - Llama API Consultant, Meta: led a developer experience and documentation effort for Meta's Llama API, and benchmarked it against leading LLM providers to close usability and onboarding gaps.
 - Product Lead, A.Team: contract product lead for Grindr, covering monetization and CX for 14M+ users. AI-powered features generated $7M+ in annual subscription revenue, and AI content moderation saved $1.2M+ a year.
@@ -21,8 +23,8 @@ He has built and launched products with Amazon, Meta, OpenAI, and Anthropic, and
 
 Each project has its own page on trevornoon.com.
 
+- [Form](https://trevornoon.com/projects/form/): his CrossFit training journal, built around four goals: the 1,000 lb club, 12 classes a month, a better VO2 max, and lower body fat. He uses it every week.
 - [Forage](https://trevornoon.com/projects/forage/): his personal media library. It tracks what he's reading, watching and listening to, and brings back new picks every morning.
-- [Form](https://trevornoon.com/projects/form/): his CrossFit training journal, built around four goals: the 1,000 lb club, 12 classes a month, a better VO2 max, and lower body fat.
 - [OpenAI Model Selection Guide](https://trevornoon.com/projects/openai-model-selection-guide/): co-author. Reader view of the guide; the original is on the [OpenAI Cookbook](https://cookbook.openai.com/examples/partners/model_selection_guide/model_selection_guide).
 - [Securing MCPs for the Autonomous Age](https://trevornoon.com/projects/securing-mcps/): co-written with Andres March for Tribe AI. Reader view of the article; the original is [archived here](https://web.archive.org/web/2025/https://www.tribe.ai/applied-ai/securing-mcps-for-the-autonomous-age-your-ai-assistant-just-leaked-your-customer-database).
 - [E Source Resume Screener](https://trevornoon.com/projects/esource-screener/): an AI resume screener built for E Source's hiring team.
@@ -34,7 +36,7 @@ Each project has its own page on trevornoon.com.
 
 ## Contact
 
-- [Book a meeting](https://www.cal.com/tnoon)
 - [LinkedIn](https://www.linkedin.com/in/tnoon)
-- [Resume](https://docs.google.com/document/d/1axLGwBemstmQHP_-UtcZ1BzlMT1qG5wgpcMYeQrzWKI/edit?usp=sharing)
+- [Resume](https://docs.google.com/document/d/1jG3gnB8IDI4r3-P-LyhkDU0RPgaz2tbSDaJeLnB1c6s/edit?usp=sharing)
+- [Calendar](https://www.cal.com/tnoon)
 - [YouTube](https://www.youtube.com/channel/UCqG_H5pwLAxD9Jq0kmthuqw)

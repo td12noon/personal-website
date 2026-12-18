@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 153 132" width="153" height="132" fill="none" stroke-linecap="round">
+<title>A.Team</title>
+<defs>
+<linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="124">
+<stop offset="0" stop-color="#FFC526"/>
+<stop offset="0.5" stop-color="#FF8C10"/>
+<stop offset="1" stop-color="#F95206"/>
+</linearGradient>
+</defs>
+<path d="M76.1 10 28.7 114.7" stroke="url(#a)" stroke-width="18.7"/>
+<path d="M13.4 10.75A62.7 62.7 0 0 0 138.8 10.75" stroke="#fff" stroke-width="19.5"/>
+<path d="M76.1 10 123.5 114.7" stroke="url(#a)" stroke-width="18.7"/>
+</svg>

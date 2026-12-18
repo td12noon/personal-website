@@ -2,12 +2,19 @@
    Site content — edit this file to update the website.
    No Figma needed: cards are generated from this data by js/site.js.
 
-   Experience / link tiles take a `theme`:
+   Every card shows one mark on a flat color: a `logo` (a transparent PNG or
+   SVG in images/logos/) or an `emoji`. The name is the card's label and tooltip.
+   A `theme` sets the color:
      bg  — any CSS background (color or gradient) for the tile
-     ink — "light" or "dark" text on that background. Pick a bg that gives
-           the small role text ≥ 4.5:1 contrast (white text needs a fairly deep
-           color — e.g. Meta uses #0064E0 rather than the brighter #0080F9)
-   Logos are transparent PNGs in images/logos/ (see scripts/extract-logos.py).
+     ink — "light" or "dark" text on that background, used when an experience
+           card is open. White text needs a fairly deep color (Meta uses
+           #0064E0, not the brighter #0080F9).
+   A click on an experience tile turns it over and opens it. The open card
+   shows the logo, the `title` and the `description`. An entry can also take:
+     wide         — true for a double-wide tile
+     roles        — a list of { title, dates, text }, newest first
+     businessCard — true opens the card as the back of the Tribe business
+                    card (images/tribe-card-*.svg) above the roles
    To add a new company: drop a logo in images/logos/ and add an entry below.
    Set `hidden: true` to keep an entry without showing it.
    Keep /llms.txt (the plain-text summary for AI assistants) in sync.
@@ -17,12 +24,29 @@ window.SITE_DATA = {
   experience: [
     {
       company: "Tribe AI",
-      role: "Head of Product",
-      title: "Head of Product @ Tribe AI",
+      role: "Group Product Manager",
+      title: "Group Product Manager @ Tribe AI",
       logo: "images/logos/tribe.svg",
       theme: { bg: "#65D9EE", ink: "dark" },
-      description:
-        "Tribe AI designs and builds production AI solutions for Fortune 1000 companies. I lead product for one of Tribe's largest enterprise AI programs, spanning four product pods with 30+ engineers, designers, and data scientists. We are hiring!",
+      wide: true,
+      businessCard: true,
+      roles: [
+        {
+          title: "Group Product Manager",
+          dates: "Jan 2027 – Present",
+          text: "Lead product on Tribe's forward-deployed AI engagements. Take new enterprise programs from the first client problem to AI products in production.",
+        },
+        {
+          title: "Lead Forward Deployed Product Manager",
+          dates: "Aug 2025 – Dec 2026",
+          text: "Led product for Tribe's largest client program: an AI operating system for one of the largest M&A practices in the US. Designed the AI workflows for diligence review, contract analysis, and document markup. Ran four workstreams and a team of PMs, and set the roadmap with the firm's executive sponsors. Helped hire the leader who took over the program.",
+        },
+        {
+          title: "AI Product Manager",
+          dates: "Mar 2024 – Aug 2025",
+          text: "Built production AI products for Fortune 1000 enterprises on CEO- and board-level initiatives.",
+        },
+      ],
     },
     {
       company: "Anthropic",
@@ -46,7 +70,7 @@ window.SITE_DATA = {
       company: "A.Team",
       role: "Product Lead",
       title: "Product Lead @ A.Team",
-      logo: "images/logos/ateam.png",
+      logo: "images/logos/ateam.svg",
       theme: { bg: "linear-gradient(135deg, #ACE8DB 0%, #EBC8D2 45%, #ABA2EF 100%)", ink: "dark" },
       description:
         "Contract Product Lead for Grindr via A.Team, driving monetization and CX for a platform serving 14M+ users globally. Generated $7M+ in annual subscription revenue with AI-powered features — profile recommendations, curation, in-app image and identity verification — and launched AI content moderation saving $1.2M+ annually.",
@@ -131,40 +155,46 @@ window.SITE_DATA = {
   // to the original. Links to other sites (https://...) open in a new tab.
   projects: [
     {
-      title: "Forage",
-      subtitle: "Personal media library",
-      href: "projects/forage/",
-      image: "images/projects/forage/card.webp",
-    },
-    {
       title: "Form",
       subtitle: "CrossFit training journal",
       href: "projects/form/",
-      image: "images/projects/form/card.webp",
+      logo: "images/logos/form-coins.png",
+      theme: { bg: "#2C67C8" },
+    },
+    {
+      title: "Forage",
+      subtitle: "Personal media library",
+      href: "projects/forage/",
+      emoji: "🧺",
+      theme: { bg: "#141E55" },
     },
     {
       title: "OpenAI Model Selection Guide",
       subtitle: "Co-author",
       href: "projects/openai-model-selection-guide/",
-      image: "images/projects/openai_author.png",
+      logo: "images/logos/openai.png",
+      theme: { bg: "#1ED760" },
     },
     {
       title: "Securing MCPs for the Autonomous Age",
       subtitle: "Co-author",
       href: "projects/securing-mcps/",
-      image: "images/projects/anthropic_guide.png",
+      emoji: "🔒",
+      theme: { bg: "#1F1E1D" },
     },
     {
       title: "E Source Resume Screener",
       subtitle: "AI recruitment tool",
       href: "projects/esource-screener/",
-      image: "images/projects/esource.png",
+      logo: "images/logos/esource.png",
+      theme: { bg: "#FFFFFF" },
     },
     {
       title: "SitterBot",
       subtitle: "AI babysitting assistant",
       href: "projects/sitterbot/",
-      image: "images/projects/sitterbot.png",
+      logo: "images/logos/sitterbot.png",
+      theme: { bg: "#E3F4D9" },
     },
   ],
 
@@ -173,22 +203,22 @@ window.SITE_DATA = {
       name: "Calendar",
       tagline: "Meet with me!",
       href: "https://www.cal.com/tnoon",
-      logo: "images/logos/calendar.png",
-      theme: { bg: "#FFFFFF", ink: "dark" },
+      emoji: "📅",
+      theme: { bg: "#22232B", ink: "light" },
     },
     {
       name: "Resume",
       tagline: "The full story",
-      href: "https://docs.google.com/document/d/1axLGwBemstmQHP_-UtcZ1BzlMT1qG5wgpcMYeQrzWKI/edit?usp=sharing",
-      logo: "images/logos/resume.png",
-      theme: { bg: "#FFFFFF", ink: "dark" },
+      href: "https://docs.google.com/document/d/1jG3gnB8IDI4r3-P-LyhkDU0RPgaz2tbSDaJeLnB1c6s/edit?usp=sharing",
+      emoji: "📄",
+      theme: { bg: "#0F5C4A", ink: "light" },
     },
     {
       name: "LinkedIn",
       tagline: "Let's connect",
       href: "https://www.linkedin.com/in/tnoon",
-      logo: "images/logos/linkedin.png",
-      theme: { bg: "#FFFFFF", ink: "dark" },
+      logo: "images/logos/linkedin-white.png",
+      theme: { bg: "#0A66C2", ink: "light" },
     },
     {
       name: "YouTube",
@@ -203,15 +233,15 @@ window.SITE_DATA = {
   interests: [
     // favorites are spread evenly through the photos, every fourth card
     { image: "images/interests/image_7.JPG" },
-    { alt: "My top 10 films", href: "https://forage.trevornoon.com/favorites?kind=film", image: "images/interests/favorites/film.webp" },
+    { alt: "My top 10 films", href: "https://forage.trevornoon.com/favorites?kind=film", emoji: "🍿", theme: { bg: "#141E55" } },
     { image: "images/interests/image_8.jpeg" },
     { image: "images/interests/image_9.jpeg" },
     { image: "images/interests/image_10.jpeg" },
-    { alt: "My top 10 books", href: "https://forage.trevornoon.com/favorites?kind=book", image: "images/interests/favorites/book.webp" },
+    { alt: "My top 10 books", href: "https://forage.trevornoon.com/favorites?kind=book", emoji: "📚", theme: { bg: "#141E55" } },
     { image: "images/interests/image_11.jpeg" },
     { image: "images/interests/image_12.jpeg" },
     { image: "images/interests/image_13.jpeg" },
-    { alt: "My top 10 newsletters", href: "https://forage.trevornoon.com/favorites?kind=newsletter", image: "images/interests/favorites/newsletter.webp" },
+    { alt: "My top 10 newsletters", href: "https://forage.trevornoon.com/favorites?kind=newsletter", emoji: "📰", theme: { bg: "#141E55" } },
     { image: "images/interests/image_14.jpeg" },
     { image: "images/interests/image_15.jpeg" },
     { image: "images/interests/image_16.jpeg" },

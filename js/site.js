@@ -26,19 +26,21 @@
       frag.append(veil);
       return frag;
     }
-    const logo = el("img", "tile-logo", {
-      src: item.logo,
-      alt: "",
-      loading: "lazy",
-      decoding: "async",
-    });
-    const text = el("span", "tile-text");
-    const name = el("span", "tile-name");
-    name.textContent = item.company || item.name;
-    const role = el("span", "tile-role");
-    role.textContent = item.role || item.tagline || "";
-    text.append(name, role);
-    frag.append(logo, text);
+    let logo;
+    if (item.emoji) {
+      // an emoji can stand in for a logo
+      logo = el("span", "tile-emoji", { "aria-hidden": "true" });
+      logo.textContent = item.emoji;
+    } else {
+      logo = el("img", "tile-logo", {
+        src: item.logo,
+        alt: "",
+        loading: "lazy",
+        decoding: "async",
+      });
+    }
+    // tiles show the mark only; the name is the tile's label and tooltip
+    frag.append(logo);
     return frag;
   }
 
@@ -49,34 +51,185 @@
 
   /* ---------- experience tiles ---------- */
 
-  const dialog = document.getElementById("experience-dialog");
-  const dialogTitle = document.getElementById("dialog-title");
-  const dialogBody = document.getElementById("dialog-body");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The back of the Tribe business card. The three marks are cut from the
+  // real card art (images/tribe-card-back.svg) into files of their own.
+  function businessCard(title) {
+    const card = el("div", "bcard");
+    card.innerHTML =
+      '<img class="bcard-wordmark" alt="Tribe AI" src="images/tribe-card-wordmark.svg">' +
+      '<img class="bcard-mark" alt="" src="images/tribe-card-mark.svg">' +
+      '<img class="bcard-name" alt="Trevor Noon" src="images/tribe-card-name.svg">' +
+      '<span class="bcard-title"></span><span class="bcard-site">tribe.ai</span>';
+    card.querySelector(".bcard-title").textContent = title;
+    return card;
+  }
+
+  function rolesList(roles) {
+    const list = el("ol", "roles");
+    roles.forEach((role) => {
+      const li = el("li");
+      const head = el("div", "role-head");
+      const title = el("span", "role-title");
+      title.textContent = role.title;
+      const dates = el("span", "role-dates");
+      dates.textContent = role.dates;
+      head.append(title, dates);
+      const text = el("p");
+      text.textContent = role.text;
+      li.append(head, text);
+      list.append(li);
+    });
+    return list;
+  }
+
+  /* A tile is the front of a card. A click turns it over and opens the back. */
+
+  const turn = el("dialog", "turn-dialog", { "aria-labelledby": "turn-title" });
+  turn.innerHTML =
+    '<div class="turn-card"><div class="turn-face turn-front" aria-hidden="true"></div>' +
+    '<div class="turn-face turn-back"><div class="turn-sheet"></div></div></div>';
+  const turnCard = turn.querySelector(".turn-card");
+  const turnFront = turn.querySelector(".turn-front");
+  const turnBack = turn.querySelector(".turn-back");
+  const turnSheet = turn.querySelector(".turn-sheet");
+  const turnClose = el("button", "turn-close", { type: "button", "aria-label": "Close" });
+  turnClose.textContent = "\u00d7";
+  turn.append(turnClose);
+  // shown only when the card is taller than the screen
+  const turnMore = el("button", "turn-more", { type: "button" });
+  turnMore.innerHTML =
+    'More <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" ' +
+    'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  turnMore.hidden = true;
+  turnBack.append(turnMore);
+  function updateMore() {
+    const more = turnSheet.scrollHeight - turnSheet.scrollTop - turnSheet.clientHeight > 12;
+    turnMore.hidden = !more;
+    turnBack.classList.toggle("has-more", more);
+  }
+  turnSheet.addEventListener("scroll", updateMore, { passive: true });
+  window.addEventListener("resize", () => turn.open && updateMore());
+  turnMore.addEventListener("click", () => {
+    turnSheet.scrollBy({ top: turnSheet.clientHeight * 0.7, behavior: reduceMotion ? "auto" : "smooth" });
+    turnSheet.focus({ preventScroll: true });
+  });
+  document.body.append(turn);
+  let turnTile = null;
+  let turnFrames = null;
+
+  function openTurn(tile, item) {
+    turnTile = tile;
+    const light = item.theme.ink === "light";
+    turnCard.style.setProperty("--tile-bg", item.theme.bg);
+    turnCard.classList.toggle("tile-ink-light", light);
+    turnCard.classList.toggle("tile-ink-dark", !light);
+    turnSheet.classList.toggle("is-paper", Boolean(item.businessCard));
+
+    const body = el("div", "turn-body");
+    const heading = el("h3", "", { id: "turn-title" });
+    heading.textContent = item.title;
+    if (item.businessCard) {
+      // the card art already shows the name and title
+      heading.hidden = true;
+      body.append(heading, rolesList(item.roles));
+      turnSheet.replaceChildren(businessCard(item.roles[0].title), el("div", "turn-rule"), body);
+    } else {
+      const logo = el("img", "turn-logo", { src: item.logo, alt: "" });
+      body.append(logo, heading);
+      if (item.description) {
+        const text = el("p");
+        // descriptions are trusted site content from data.js and may contain links
+        text.innerHTML = item.description;
+        body.append(text);
+      }
+      if (item.roles) body.append(rolesList(item.roles));
+      turnSheet.replaceChildren(body);
+    }
+
+    turn.showModal();
+    turnSheet.scrollTop = 0;
+    updateMore();
+    const t = tile.getBoundingClientRect();
+    const c = turnCard.getBoundingClientRect();
+
+    // front: a copy of the tile at its real size, pinned to the top of the card
+    turnFront.replaceChildren(...[...tile.children].map((n) => n.cloneNode(true)));
+    turnFront.classList.toggle("tile-wide", tile.classList.contains("tile-wide"));
+    turnFront.style.width = t.width + "px";
+    turnFront.style.height = t.height + "px";
+    turnFront.style.left = (c.width - t.width) / 2 + "px";
+
+    // back: starts at the tile's width, cut to the tile's height, then opens
+    const scale = t.width / c.width;
+    const cut = Math.max(0, c.height - t.height / scale);
+    const dx = t.left + t.width / 2 - (c.left + c.width / 2);
+    const dy = t.top - c.top;
+    turnFrames = {
+      card: [
+        { transform: `translate(${dx}px, ${dy}px) perspective(1600px) rotateY(-180deg)` },
+        { transform: "translate(0px, 0px) perspective(1600px) rotateY(0deg)" },
+      ],
+      back: [{ transform: `scale(${scale})` }, { transform: "scale(1)" }],
+      sheet: [
+        { clipPath: `inset(0px 0px ${cut}px 0px round 18px)` },
+        { clipPath: "inset(0px 0px 0px 0px round 18px)" },
+      ],
+    };
+    tile.classList.add("is-away");
+    const opts = { duration: reduceMotion ? 1 : 720, easing: "cubic-bezier(0.5, 0, 0.2, 1)" };
+    turnCard.animate(turnFrames.card, opts);
+    turnBack.animate(turnFrames.back, opts);
+    turnSheet.animate(turnFrames.sheet, opts);
+  }
+
+  // closing plays the same turn backwards
+  function closeTurn() {
+    if (!turn.open || turn.classList.contains("is-closing")) return;
+    turn.classList.add("is-closing");
+    const opts = {
+      duration: reduceMotion ? 1 : 440,
+      easing: "cubic-bezier(0.5, 0, 0.3, 1)",
+      direction: "reverse",
+    };
+    turnBack.animate(turnFrames.back, opts);
+    turnSheet.animate(turnFrames.sheet, opts);
+    turnCard.animate(turnFrames.card, opts).onfinish = () => {
+      turn.close();
+      turn.classList.remove("is-closing");
+      if (turnTile) {
+        turnTile.classList.remove("is-away");
+        turnTile.focus({ preventScroll: true });
+      }
+    };
+  }
+
+  turnClose.addEventListener("click", closeTurn);
+  // ESC
+  turn.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    closeTurn();
+  });
+  // a click on the backdrop (the dialog element itself)
+  turn.addEventListener("click", (e) => {
+    if (e.target === turn) closeTurn();
+  });
 
   const expGrid = document.getElementById("experience-grid");
   if (expGrid) {
     data.experience.filter((item) => !item.hidden).forEach((item) => {
       const tile = el("button", "tile", { type: "button" });
       applyTheme(tile, item.theme);
+      if (item.wide) tile.classList.add("tile-wide");
       tile.setAttribute("aria-haspopup", "dialog");
+      // logo only: the title is the label and the tooltip
       tile.setAttribute("aria-label", item.title);
+      tile.setAttribute("title", item.title);
       tile.append(tileInner(item));
-      tile.addEventListener("click", () => {
-        dialogTitle.textContent = item.title;
-        // descriptions are trusted site content from data.js and may contain links
-        dialogBody.innerHTML = item.description;
-        dialog.showModal();
-      });
+      tile.addEventListener("click", () => openTurn(tile, item));
       expGrid.append(tile);
     });
-  }
-
-  if (dialog) {
-    // close when the backdrop (the dialog element itself) is clicked
-    dialog.addEventListener("click", (e) => {
-      if (e.target === dialog) dialog.close();
-    });
-    dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
   }
 
   /* ---------- link tiles ---------- */
@@ -86,6 +239,10 @@
     data.links.forEach((item) => {
       const tile = el("a", "tile", { href: item.href, target: "_blank", rel: "noopener" });
       applyTheme(tile, item.theme);
+      // logo only: the name stays as a label and a tooltip
+      tile.setAttribute("aria-label", `${item.name}: ${item.tagline}`);
+      tile.setAttribute("title", item.name);
+      if (item.emoji) tile.classList.add("tile-has-emoji");
       tile.append(tileInner(item));
       linksGrid.append(tile);
     });
@@ -107,16 +264,33 @@
             : { href: item.href })
         : el("div", "shelf-item");
       const frame = el("span", "shelf-frame");
-      const img = el("img", "", {
-        src: item.image,
-        alt: item.alt || item.title || "",
-        loading: "lazy",
-        decoding: "async",
-        width: "600",
-        height: "600",
-      });
-      if (item.href && !item.title) card.setAttribute("aria-label", item.alt || "");
-      frame.append(img);
+      const label = item.alt || item.title || "";
+      if (item.emoji || item.logo) {
+        // a tile face like the experience tiles: one mark on a flat color
+        frame.classList.add("shelf-mark");
+        if (item.theme) frame.style.setProperty("--tile-bg", item.theme.bg);
+        if (item.emoji) {
+          const mark = el("span", "mark-emoji", { "aria-hidden": "true" });
+          mark.textContent = item.emoji;
+          frame.append(mark);
+        } else {
+          frame.append(el("img", "mark-logo", { src: item.logo, alt: "", loading: "lazy", decoding: "async" }));
+        }
+      } else {
+        frame.append(el("img", "", {
+          src: item.image,
+          alt: label,
+          loading: "lazy",
+          decoding: "async",
+          width: "600",
+          height: "600",
+        }));
+      }
+      // a card with no caption keeps its name as a label and a tooltip
+      if (item.href && !item.title) {
+        card.setAttribute("aria-label", label);
+        card.setAttribute("title", label);
+      }
       card.append(frame);
       if (item.title) {
         const cap = el("span", "shelf-caption");
@@ -163,7 +337,6 @@
 
   /* ---------- scroll-reveal ---------- */
 
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const revealables = document.querySelectorAll(
     ".tile, .shelf-item, .section-head, .hero > *"
   );
@@ -329,24 +502,70 @@
 
   /* ---------- scrollspy nav ---------- */
 
-  const navLinks = document.querySelectorAll(".site-nav a[href^='#']");
-  const sections = [...navLinks]
+  const navLinks = [...document.querySelectorAll(".site-nav a[href^='#']")];
+  const sections = navLinks
     .map((a) => document.getElementById(a.hash.slice(1)))
     .filter(Boolean);
-  if (sections.length && "IntersectionObserver" in window) {
-    const spy = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          navLinks.forEach((a) =>
-            a.hash.slice(1) === entry.target.id
-              ? a.setAttribute("aria-current", "true")
-              : a.removeAttribute("aria-current")
-          );
+  if (sections.length) {
+    const setCurrent = (id) =>
+      navLinks.forEach((a) =>
+        a.hash.slice(1) === id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")
+      );
+    // The current section is the last one whose top is above a line 35% down
+    // the window. At the bottom of the page the last section wins, because a
+    // short last section can never reach that line.
+    const spy = () => {
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current = sections[0];
+      if (atBottom) current = sections[sections.length - 1];
+      else {
+        const line = window.innerHeight * 0.35;
+        sections.forEach((sec) => {
+          if (sec.getBoundingClientRect().top <= line) current = sec;
+        });
+      }
+      setCurrent(current.id);
+    };
+    // A click on a nav link wins until the visitor scrolls by hand again.
+    let clicked = false;
+    let ticking = false;
+    const release = () => { clicked = false; };
+    navLinks.forEach((a) =>
+      a.addEventListener("click", () => {
+        clicked = true;
+        setCurrent(a.hash.slice(1));
+      })
+    );
+    ["wheel", "touchmove", "keydown"].forEach((type) =>
+      window.addEventListener(type, release, { passive: true })
+    );
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (clicked || ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          if (!clicked) spy();
         });
       },
-      { rootMargin: "-30% 0px -60% 0px" }
+      { passive: true }
     );
-    sections.forEach((s) => spy.observe(s));
+    window.addEventListener("resize", () => { if (!clicked) spy(); });
+    spy();
+  }
+
+  /* ---------- footer: the local time in Durham ---------- */
+
+  const clock = document.getElementById("local-time");
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: "America/New_York",
+    });
+    const tick = () => { clock.textContent = fmt.format(new Date()); };
+    tick();
+    setInterval(tick, 30000);
   }
 })();
