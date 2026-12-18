@@ -97,6 +97,24 @@
   const turnClose = el("button", "turn-close", { type: "button", "aria-label": "Close" });
   turnClose.textContent = "\u00d7";
   turn.append(turnClose);
+  // shown only when the card is taller than the screen
+  const turnMore = el("button", "turn-more", { type: "button" });
+  turnMore.innerHTML =
+    'More <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 6l5 5 5-5" ' +
+    'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  turnMore.hidden = true;
+  turnBack.append(turnMore);
+  function updateMore() {
+    const more = turnSheet.scrollHeight - turnSheet.scrollTop - turnSheet.clientHeight > 12;
+    turnMore.hidden = !more;
+    turnBack.classList.toggle("has-more", more);
+  }
+  turnSheet.addEventListener("scroll", updateMore, { passive: true });
+  window.addEventListener("resize", () => turn.open && updateMore());
+  turnMore.addEventListener("click", () => {
+    turnSheet.scrollBy({ top: turnSheet.clientHeight * 0.7, behavior: reduceMotion ? "auto" : "smooth" });
+    turnSheet.focus({ preventScroll: true });
+  });
   document.body.append(turn);
   let turnTile = null;
   let turnFrames = null;
@@ -132,6 +150,7 @@
 
     turn.showModal();
     turnSheet.scrollTop = 0;
+    updateMore();
     const t = tile.getBoundingClientRect();
     const c = turnCard.getBoundingClientRect();
 

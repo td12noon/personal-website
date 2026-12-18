@@ -754,6 +754,10 @@ dialog::backdrop {
     max-width: none;
 }
 
+.turn-dialog:has(.is-paper) {
+    width: min(520px, calc(100vw - 32px));
+}
+
 .turn-dialog::backdrop {
     animation: backdrop-in 0.3s ease both;
 }
@@ -821,7 +825,7 @@ dialog::backdrop {
 }
 
 .is-paper .turn-body {
-    padding: 24px 7.2% 30px;
+    padding: 20px 7.2% 26px;
 }
 
 .turn-logo {
@@ -864,6 +868,51 @@ dialog::backdrop {
     background: color-mix(in srgb, var(--card-ink) 12%, transparent);
 }
 
+/* when the card is taller than the screen: a fade and a button at its foot */
+.turn-more {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(20, 20, 28, 0.88);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(10, 10, 20, 0.28);
+    animation: backdrop-in 0.3s 0.5s ease both;
+}
+
+.turn-more[hidden],
+.is-closing .turn-more {
+    display: none;
+}
+
+.turn-more:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.turn-back.has-more .is-paper::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    display: block;
+    height: 72px;
+    margin-top: -72px;
+    background: linear-gradient(to top, var(--paper) 20%, transparent);
+    pointer-events: none;
+}
+
 /* the close button sits on the backdrop, above the card */
 .turn-close {
     position: absolute;
@@ -885,51 +934,53 @@ dialog::backdrop {
     visibility: hidden;
 }
 
-/* ---------- the back of the Tribe business card, built from the real card art ---------- */
+/* ---------- the top of the open Tribe card, built from the real card art ---------- */
 
+/* The marks, the name and the colors are those of the back of the business
+   card. The layout is shorter than the card, so the roles start sooner.
+   Sizes are in cqw (1% of the width inside the padding). */
 .bcard {
-    position: relative;
-    aspect-ratio: 252 / 144;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 4.6% 7.2% 4.8%;
     background: var(--paper);
     color: var(--card-ink);
     container-type: inline-size;
 }
 
 .bcard img {
-    position: absolute;
     display: block;
     max-width: none;
     height: auto;
 }
 
 /* each ratio is the viewBox of its file, so the box is right in every browser */
-.bcard-wordmark { left: 7.14%; top: 12.36%; width: 24.8%; aspect-ratio: 62.5 / 10.5; }
-.bcard-mark { right: 7.14%; top: 7.78%; width: 7.94%; aspect-ratio: 20 / 23.9; }
-.bcard-name { left: 7.26%; top: 46.4%; width: 28.1%; aspect-ratio: 70.8 / 10.6; }
+.bcard-wordmark { width: 29cqw; aspect-ratio: 62.5 / 10.5; }
+.bcard-mark { justify-self: end; width: 9.3cqw; aspect-ratio: 20 / 23.9; }
+.bcard-name { grid-column: 1 / -1; width: 32.8cqw; aspect-ratio: 70.8 / 10.6; margin-top: 6cqw; }
 
-.bcard-title {
-    position: absolute;
-    left: 7.2%;
-    right: 7.2%;
-    top: 58.1%;
+.bcard-title,
+.bcard-site {
+    align-self: baseline;
+    margin-top: 2.6cqw;
     font-family: var(--font-body);
     font-weight: 500;
-    font-size: max(2.72cqw, 11px);
     line-height: 1.25;
-    letter-spacing: 0.045em;
     text-transform: uppercase;
+}
+
+.bcard-title {
+    font-size: max(3.18cqw, 11px);
+    letter-spacing: 0.045em;
     color: var(--card-title);
 }
 
 .bcard-site {
-    position: absolute;
-    right: 7.2%;
-    bottom: 12.2%;
-    font-family: var(--font-body);
-    font-weight: 500;
-    font-size: max(2.6cqw, 11px);
+    justify-self: end;
+    padding-left: 16px;
+    font-size: max(3.04cqw, 11px);
     letter-spacing: 0.03em;
-    text-transform: uppercase;
     color: var(--card-link);
 }
 
@@ -938,12 +989,12 @@ dialog::backdrop {
 .roles {
     list-style: none;
     display: grid;
-    gap: 16px;
+    gap: 14px;
 }
 
 .roles li + li {
     border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-    padding-top: 16px;
+    padding-top: 14px;
 }
 
 .role-head {
@@ -1209,7 +1260,7 @@ dialog::backdrop {
     }
 
     .is-paper .turn-body {
-        padding: 20px 7.2% 26px;
+        padding: 18px 7.2% 24px;
     }
 }
 

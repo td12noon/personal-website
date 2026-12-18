@@ -30,7 +30,7 @@ Cards are generated in code; there are no Figma-designed tile images anymore. Ev
    - `theme.ink` — `"light"` or `"dark"` text on that background (used when an experience card is open)
 3. Optional flags: `confidential: true` (veils the tile), `hidden: true` (keeps the entry without rendering it), `wide: true` (double-wide tile; Tribe uses it on every screen size)
 
-A click on an experience tile turns it over and opens it as a card (a native `<dialog>` built in `js/site.js`). The open card shows the logo, the `title` and the `description`. An entry can take `roles`, a list of `{ title, dates, text }` with the newest first. The Tribe entry also sets `businessCard: true`: its card opens as the back of the real Tribe business card (the wordmark, the mark and the name are `images/tribe-card-{wordmark,mark,name}.svg`, cut from `images/tribe-card-back.svg`; do not crop with `#svgView`, Safari ignores it in `<img>`), with the first role as the title on the card and the roles listed under it.
+A click on an experience tile turns it over and opens it as a card (a native `<dialog>` built in `js/site.js`). The open card shows the logo, the `title` and the `description`. An entry can take `roles`, a list of `{ title, dates, text }` with the newest first. The Tribe entry also sets `businessCard: true`: its card opens with a short header in the style of the back of the real Tribe business card (the wordmark, the mark and the name are `images/tribe-card-{wordmark,mark,name}.svg`, cut from `images/tribe-card-back.svg`; do not crop with `#svgView`, Safari ignores it in `<img>`), with the first role as the title on the card and the roles listed under it.
 
 **Projects and interests** are shelf cards in the same file. A card is a mark card (`logo` or `emoji`, plus `theme.bg`) or an image card (`image`). Add `title`, `subtitle` and `href` as needed. Projects are mark cards with the name under the card. Use `alt` instead of `title` for a linked card that shouldn't show a visible caption (the favorites cards do this). An `href` starting with `http` opens in a new tab; a relative `href` (like `projects/forage/`) opens in place.
 
@@ -84,5 +84,5 @@ Static hosting (GitHub Pages custom domain trevornoon.com; `vercel.json` exists 
 
 - Performance matters: keep JavaScript minimal, images compressed, no new dependencies
 - All external links use `target="_blank" rel="noopener"`
-- Keyboard accessibility: experience tiles are `<button>`s, the open card is a native `<dialog>` (ESC and a click on the backdrop close it, and focus goes back to the tile)
+- Keyboard accessibility: experience tiles are `<button>`s, the open card is a native `<dialog>` (ESC and a click on the backdrop close it, and focus goes back to the tile) When an open card is taller than the screen, it scrolls inside, and a fade and a "More" button show at its foot until the end is reached
 - The left menu highlights the section that is in view (`js/site.js`, scrollspy). At the bottom of the page the last section wins, and a click on a menu item holds until the visitor scrolls by hand
