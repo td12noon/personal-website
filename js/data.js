@@ -14,7 +14,7 @@
      wide         — true for a double-wide tile
      roles        — a list of { title, dates, text }, newest first
      businessCard — true opens the card as the back of the Tribe business
-                    card (images/tribe-card-back.svg) above the roles
+                    card (images/tribe-card-*.svg) above the roles
    To add a new company: drop a logo in images/logos/ and add an entry below.
    Set `hidden: true` to keep an entry without showing it.
    Keep /llms.txt (the plain-text summary for AI assistants) in sync.
@@ -70,7 +70,7 @@ window.SITE_DATA = {
       company: "A.Team",
       role: "Product Lead",
       title: "Product Lead @ A.Team",
-      logo: "images/logos/ateam.png",
+      logo: "images/logos/ateam.svg",
       theme: { bg: "linear-gradient(135deg, #ACE8DB 0%, #EBC8D2 45%, #ABA2EF 100%)", ink: "dark" },
       description:
         "Contract Product Lead for Grindr via A.Team, driving monetization and CX for a platform serving 14M+ users globally. Generated $7M+ in annual subscription revenue with AI-powered features — profile recommendations, curation, in-app image and identity verification — and launched AI content moderation saving $1.2M+ annually.",

@@ -590,6 +590,7 @@ section {
     display: flex;
     gap: 18px;
     overflow-x: auto;
+    overflow-y: hidden; /* the row scrolls sideways only, so the wheel moves the page */
     scrollbar-width: none;
     padding: 6px 6px 10px; /* room for focus rings and the hover lift */
     margin: 0 -6px;
@@ -898,11 +899,13 @@ dialog::backdrop {
     position: absolute;
     display: block;
     max-width: none;
+    height: auto;
 }
 
-.bcard-wordmark { left: 7.14%; top: 12.36%; width: 24.8%; }
-.bcard-mark { right: 7.14%; top: 7.78%; width: 7.94%; }
-.bcard-name { left: 7.26%; top: 46.4%; width: 28.1%; }
+/* each ratio is the viewBox of its file, so the box is right in every browser */
+.bcard-wordmark { left: 7.14%; top: 12.36%; width: 24.8%; aspect-ratio: 62.5 / 10.5; }
+.bcard-mark { right: 7.14%; top: 7.78%; width: 7.94%; aspect-ratio: 20 / 23.9; }
+.bcard-name { left: 7.26%; top: 46.4%; width: 28.1%; aspect-ratio: 70.8 / 10.6; }
 
 .bcard-title {
     position: absolute;

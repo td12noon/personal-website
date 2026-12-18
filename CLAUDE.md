@@ -30,7 +30,7 @@ Cards are generated in code; there are no Figma-designed tile images anymore. Ev
    - `theme.ink` — `"light"` or `"dark"` text on that background (used when an experience card is open)
 3. Optional flags: `confidential: true` (veils the tile), `hidden: true` (keeps the entry without rendering it), `wide: true` (double-wide tile; Tribe uses it on every screen size)
 
-A click on an experience tile turns it over and opens it as a card (a native `<dialog>` built in `js/site.js`). The open card shows the logo, the `title` and the `description`. An entry can take `roles`, a list of `{ title, dates, text }` with the newest first. The Tribe entry also sets `businessCard: true`: its card opens as the back of the real Tribe business card (`images/tribe-card-back.svg`, cropped with `#svgView`), with the first role as the title on the card and the roles listed under it.
+A click on an experience tile turns it over and opens it as a card (a native `<dialog>` built in `js/site.js`). The open card shows the logo, the `title` and the `description`. An entry can take `roles`, a list of `{ title, dates, text }` with the newest first. The Tribe entry also sets `businessCard: true`: its card opens as the back of the real Tribe business card (the wordmark, the mark and the name are `images/tribe-card-{wordmark,mark,name}.svg`, cut from `images/tribe-card-back.svg`; do not crop with `#svgView`, Safari ignores it in `<img>`), with the first role as the title on the card and the roles listed under it.
 
 **Projects and interests** are shelf cards in the same file. A card is a mark card (`logo` or `emoji`, plus `theme.bg`) or an image card (`image`). Add `title`, `subtitle` and `href` as needed. Projects are mark cards with the name under the card. Use `alt` instead of `title` for a linked card that shouldn't show a visible caption (the favorites cards do this). An `href` starting with `http` opens in a new tab; a relative `href` (like `projects/forage/`) opens in place.
 
@@ -59,7 +59,8 @@ images/
 ├── links/          # LEGACY full-tile PNGs (same)
 ├── projects/       # <slug>/ folders hold each project page's screenshots; older card thumbnails are not used on the homepage
 ├── interests/      # Personal photos (keep ≤1000px, compressed); favorites/ holds older favorites artwork (not used)
-├── tribe-card-back.svg  # Art for the back of the Tribe business card, used by the open Tribe card
+├── tribe-card-back.svg  # Source art for the back of the Tribe business card (not loaded by the site)
+├── tribe-card-{wordmark,mark,name}.svg  # The three marks cut from that art, used by the open Tribe card
 └── headshot.png    # Profile photo / favicon / og:image
 ```
 

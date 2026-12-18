@@ -53,14 +53,14 @@
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // The back of the Tribe business card, cut from the real card art.
-  const CARD_ART = "images/tribe-card-back.svg";
+  // The back of the Tribe business card. The three marks are cut from the
+  // real card art (images/tribe-card-back.svg) into files of their own.
   function businessCard(title) {
     const card = el("div", "bcard");
     card.innerHTML =
-      `<img class="bcard-wordmark" alt="Tribe AI" src="${CARD_ART}#svgView(viewBox(45,44.8,62.5,10.5))">` +
-      `<img class="bcard-mark" alt="" src="${CARD_ART}#svgView(viewBox(241,38.2,20,23.9))">` +
-      `<img class="bcard-name" alt="Trevor Noon" src="${CARD_ART}#svgView(viewBox(45.3,93.8,70.8,10.6))">` +
+      '<img class="bcard-wordmark" alt="Tribe AI" src="images/tribe-card-wordmark.svg">' +
+      '<img class="bcard-mark" alt="" src="images/tribe-card-mark.svg">' +
+      '<img class="bcard-name" alt="Trevor Noon" src="images/tribe-card-name.svg">' +
       '<span class="bcard-title"></span><span class="bcard-site">tribe.ai</span>';
     card.querySelector(".bcard-title").textContent = title;
     return card;
