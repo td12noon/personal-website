@@ -7,7 +7,7 @@ He has built and launched products with Amazon, Meta, OpenAI, and Anthropic, and
 ## Experience
 
 - Group Product Manager, Tribe AI (January 2027 to present): leads product on Tribe's forward-deployed AI engagements, and takes new enterprise programs from the first client problem to AI products in production. Tribe AI designs and builds production AI solutions for Fortune 1000 companies.
-- Lead Forward Deployed Product Manager, Tribe AI (August 2025 to December 2026): led product for Tribe's largest client program, an AI operating system for one of the largest M&A practices in the US. Ran four workstreams and a team of PMs, set the roadmap with the firm's executive sponsors, and helped hire the leader who took over the program.
+- Lead Forward Deployed Product Manager, Tribe AI (August 2025 to December 2026): led product for Tribe's largest client program, an AI operating system for one of the largest M&A practices in the US. Designed the AI workflows for diligence review, contract analysis, and document markup. Ran four workstreams and a team of PMs, set the roadmap with the firm's executive sponsors, and helped hire the leader who took over the program.
 - AI Product Manager, Tribe AI (March 2024 to August 2025): built production AI products for Fortune 1000 enterprises on CEO- and board-level initiatives.
 - MCP Consultant, Anthropic: built infrastructure for Anthropic's MCP offering and co-authored an MCP security guide.
 - Llama API Consultant, Meta: led a developer experience and documentation effort for Meta's Llama API, and benchmarked it against leading LLM providers to close usability and onboarding gaps.

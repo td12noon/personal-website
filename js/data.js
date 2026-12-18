@@ -39,7 +39,7 @@ window.SITE_DATA = {
         {
           title: "Lead Forward Deployed Product Manager",
           dates: "Aug 2025 – Dec 2026",
-          text: "Led product for Tribe's largest client program: an AI operating system for one of the largest M&A practices in the US. Ran four workstreams and a team of PMs, and set the roadmap with the firm's executive sponsors. Helped hire the leader who took over the program.",
+          text: "Led product for Tribe's largest client program: an AI operating system for one of the largest M&A practices in the US. Designed the AI workflows for diligence review, contract analysis, and document markup. Ran four workstreams and a team of PMs, and set the roadmap with the firm's executive sponsors. Helped hire the leader who took over the program.",
         },
         {
           title: "AI Product Manager",
